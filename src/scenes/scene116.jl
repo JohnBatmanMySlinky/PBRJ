@@ -12,23 +12,55 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_gray)
 
+    mat_glass = Glass(
+        "mat_glass",
+        ConstantTexture(spectrum_from_float(1.0, 1.0, 1.0)),
+        ConstantTexture(spectrum_from_float(1.0, 1.0, 1.0)),
+        ConstantTexture(0.0),
+        ConstantTexture(0.0),
+        ConstantTexture(1.25),
+        nothing,
+        true
+    )
+    push!(materials, mat_glass)
+
     name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
     MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
-    # instantiate objects
-
-    glass_translate = Translate(Pnt3(0,0,0)) 
-    glass = parse_obj(
-        jmfp("/home/jmyslinski/random_stuff/PBRJ/ref/lunatic.obj"),
-        glass_translate,
+    identity_shape_core = ShapeCore(
+        Translate(Pnt3(0.0)),
+        Translate(Pnt3(0.0)),
         false,
+        false
+    )
+
+    # instantiate objects
+    for X in Int64[-1, 1, -3, 3, -5, 5]
+        glass = parse_obj(
+            jmfp("/home/jmyslinski/random_stuff/PBRJ/ref/lunatic.obj"),
+            Translate(Pnt3(X, 4 ,0)),
+            false,
+            false,
+            nothing
+        )
+        for tris in glass
+            for tri in tris
+                push!(primitives, Primitive(tri, "mat_glass", nothing))
+            end
+        end
+    end
+
+    floor = Rectangle(
+        Pnt2(-100, -100),
+        Pnt2(100, 100),
+        0.0,
+        2, 
+        identity_shape_core,
         false,
         nothing
     )
-    for tris in glass
-        for tri in tris
-            push!(primitives, Primitive(tri, "mat_gray", nothing))
-        end
+    for tri in floor
+        push!(primitives, Primitive(tri, "mat_gray", nothing))
     end
 
     # instantiate accelerator
@@ -36,15 +68,14 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     @time bvh = BVH(primitives)
     print("Done building BVH\n")
 
-    l_2_w = Translate(Pnt3(0,0,0))
-    light = InfiniteLight(
-        world_bounds(bvh), 
-        l_2_w, 
-        Spectrum(1.0, 1.0, 1.0), 
-        jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/clouds/textures/sky.exr"),
-        true
+    # spot light
+    spot_light = SpotLight(
+        LookAt(Pnt3(0, 10, -6), Pnt3(0, 0, 0), Vec3(0, 1, 0)), 
+        spectrum_from_float(139.8113403320, 118.6366500854, 105.3887557983 ), 
+        30.0, 
+        5.0
     )
-    push!(lights, light)
+    push!(lights, spot_light)
 
     # Instantiate a Filter
     filter = BoxFilter(Pnt2(.5, .5))
@@ -60,7 +91,7 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
 
     # Instantiate a Camera
-    look_from = Pnt3(10, 10, 10)
+    look_from = Pnt3(10, 6, 10)
     look_at = Pnt3(0, 0, 0)
     up = Vec3(0, 1, 0)
     C = PerspectiveCamera(LookAt(look_from, look_at, up), nothing, 0.0, 1.0, 0.0, 1e6, 75.0, film)
@@ -76,7 +107,7 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     # Instantiate an Integrator (default: BDPT)
     integrator_arg = parsed_args["integrator"]
     if integrator_arg == "default"
-        I = VolPathIntegratorv3(C, S, parsed_args["max-depth"])
+        I = BDPTIntegrator(C, S, parsed_args["max-depth"])
     elseif integrator_arg == "bdpt"
         I = BDPTIntegrator(C, S, parsed_args["max-depth"])
     elseif integrator_arg == "volpath"
