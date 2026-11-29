@@ -12,6 +12,14 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_gray)
 
+    mat_white = Matte(
+        "mat_white",
+        ConstantTexture(spectrum_from_float(1.0, 1.0, 1.0)),
+        ConstantTexture(0.0),
+        nothing
+    )
+    push!(materials, mat_white)
+
     mat_glass = Glass(
         "mat_glass",
         ConstantTexture(spectrum_from_float(1.0, 1.0, 1.0)),
@@ -24,6 +32,14 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_glass)
 
+    mat_blue = Matte(
+        "mat_blue",
+        ConstantTexture(spectrum_from_float(0.0, 0.0, 1.0)),
+        ConstantTexture(0.0),
+        nothing
+    )
+    push!(materials, mat_blue)
+
     name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
     MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
@@ -34,25 +50,9 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         false
     )
 
-    # instantiate objects
-    for X in Int64[-1, 1, -3, 3, -5, 5]
-        glass = parse_obj(
-            jmfp("/home/jmyslinski/random_stuff/PBRJ/ref/lunatic.obj"),
-            Translate(Pnt3(X, 4 ,0)),
-            false,
-            false,
-            nothing
-        )
-        for tris in glass
-            for tri in tris
-                push!(primitives, Primitive(tri, "mat_glass", nothing))
-            end
-        end
-    end
-
     floor = Rectangle(
-        Pnt2(-100, -100),
-        Pnt2(100, 100),
+        Pnt2(-10, -10),
+        Pnt2(10, 10),
         0.0,
         2, 
         identity_shape_core,
@@ -63,19 +63,122 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         push!(primitives, Primitive(tri, "mat_gray", nothing))
     end
 
+    backwall = Rectangle(
+        Pnt2(-10, -10),
+        Pnt2(10, 10),
+        -10.0,
+        1, 
+        identity_shape_core,
+        false,
+        nothing
+    )
+    for tri in backwall
+        push!(primitives, Primitive(tri, "mat_gray", nothing))
+    end
+
+    leftwall = Rectangle(
+        Pnt2(-10, -10),
+        Pnt2(10, 10),
+        -10.0,
+        3, 
+        identity_shape_core,
+        false,
+        nothing
+    )
+    for tri in leftwall
+        push!(primitives, Primitive(tri, "mat_gray", nothing))
+    end
+
+    # # corresponding to the indices in the Pnt3 array
+    # 4 --> 3
+    # |     ^ 
+    # v     |
+    # 1 --> 2
+    backwall_ext = BilinearPatchGenerator(
+        identity_shape_core,
+        1,
+        Pnt3[Pnt3(-9, 0, -10), Pnt3(-9, 0, 10), Pnt3(-9, 6, 10), Pnt3(-9, 3, -10)],
+        Int64[1, 2, 4, 3],
+
+        nothing, 
+        nothing, 
+        
+        nothing,
+        nothing,
+
+        nothing
+    )
+    for each in backwall_ext
+        push!(primitives, Primitive(each, "mat_white", nothing))
+    end
+
+    glass = parse_obj(
+        jmfp("/home/jmyslinski/random_stuff/PBRJ/ref/lunatic.obj"),
+        RotateX(-asind(3.0/sqrt(3.0^2 + 20.0^2))) * Translate(Pnt3(-9.5, 4.0, 0)),
+        false,
+        false,
+        nothing
+    )
+    for tris in glass
+        for tri in tris
+            push!(primitives, Primitive(tri, "mat_glass", nothing))
+        end
+    end
+
+    ceiling_angle = BilinearPatchGenerator(
+        identity_shape_core,
+        1,
+        Pnt3[Pnt3(-10, 8, -10), Pnt3(-10, 8, 10), Pnt3(-8, 10, 10), Pnt3(-8, 10, -10)],
+        Int64[1, 2, 4, 3],
+
+        nothing, 
+        nothing, 
+        
+        nothing,
+        nothing,
+
+        nothing
+    )
+    for each in ceiling_angle
+        push!(primitives, Primitive(each, "mat_white", nothing))
+    end
+
+    table_1_top = Cylindar(
+        bannister_knob_t,
+        bannister_radius * 2,
+        0.0,
+        bannister_radius * 5
+    )
+
     # instantiate accelerator
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")
     @time bvh = BVH(primitives)
     print("Done building BVH\n")
 
-    # spot light
-    spot_light = SpotLight(
-        LookAt(Pnt3(0, 10, -6), Pnt3(0, 0, 0), Vec3(0, 1, 0)), 
-        spectrum_from_float(139.8113403320, 118.6366500854, 105.3887557983 ), 
-        30.0, 
-        5.0
+    l_2_w = Translate(Pnt3(0,0,0))
+    light = InfiniteLight(
+        world_bounds(bvh), 
+        l_2_w, 
+        Spectrum(1.0, 1.0, 1.0), 
+        jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/clouds/textures/sky.exr"),
+        true
     )
-    push!(lights, spot_light)
+    push!(lights, light)
+
+    # N_LIGHTS = 10.0
+    # WIDTH = 18.0
+    # light_scale = 0.2
+    # for x in 1:N_LIGHTS
+    #     light_p_z = -10.0 + WIDTH * x / N_LIGHTS
+    #     light_p_y = 1.0 + x / N_LIGHTS * 3.0
+    #     spot_light = SpotLight(
+    #         LookAt(Pnt3(-9.5, light_p_y, light_p_z), Pnt3(-10.0, 10.0, light_p_z), Vec3(0, 1, 0)), 
+    #         light_scale * spectrum_from_float(139.8113403320, 118.6366500854, 105.3887557983), 
+    #         30.0, 
+    #         5.0
+    #     )
+    #     push!(lights, spot_light)
+    # end
 
     # Instantiate a Filter
     filter = BoxFilter(Pnt2(.5, .5))
