@@ -144,11 +144,12 @@ function make_scene116(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     end
 
     table_1_top = Cylindar(
-        bannister_knob_t,
-        bannister_radius * 2,
+        Translate(Pnt3(0, 4, 0)),
+        3.0,
         0.0,
-        bannister_radius * 5
+        3.0
     )
+    push!(primitives, Primitive(table_1_top, "mat_blue", nothing))
 
     # instantiate accelerator
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")
