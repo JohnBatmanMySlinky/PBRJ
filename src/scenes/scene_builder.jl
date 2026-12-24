@@ -102,7 +102,9 @@ scene 113: matchbulb
 scene 114: procedural city
     - caffeinate -di julia -t 4 RayTracing.jl --scene-number 114 --image-dim 640 360 --samples-per-pixel 12 --file-name "114-procedural_city.exr"
 scene 115: framebox
-    - caffeinate -di julia -t 4 RayTracing.jl --scene-number 114 --image-dim 500 500 --samples-per-pixel 12 --file-name "114-framebox.exr"
+    - caffeinate -di julia -t 4 RayTracing.jl --scene-number 115 --image-dim 500 500 --samples-per-pixel 12 --file-name "115-framebox.exr"
+scene 116: lunatic
+    - caffeinate -di julia -t auto RayTracing.jl --scene-number 116 --image-dim 1000 1000 --samples-per-pixel 128 --file-name "116-lunatic.exr"
 """
 
 const SCENE_BUILDERS = Dict{Int, Function}(
@@ -119,7 +121,7 @@ const SCENE_BUILDERS = Dict{Int, Function}(
     105 => make_scene105, 106 => make_scene106,  107 => make_scene107,
     108 => make_scene108, 109 => make_scene109,  110 => make_scene110,
     111 => make_scene111, 112 => make_scene112,  113 => make_scene113,
-    114 => make_scene114, 115 => make_scene115
+    114 => make_scene114, 115 => make_scene115,  116 => make_scene116 
 )
 
 function build_scene(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
