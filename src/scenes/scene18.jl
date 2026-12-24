@@ -36,6 +36,22 @@ function make_scene18(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_green)
 
+    mat_orange = Matte(
+        "mat_orange",
+        ConstantTexture(spectrum_from_float(0.95, 0.45, 0.05)),
+        ConstantTexture(0.0),
+        nothing
+    )
+    push!(materials, mat_orange)
+
+    mat_purple = Matte(
+        "mat_purple",
+        ConstantTexture(spectrum_from_float(0.5, 0.1, 0.85)),
+        ConstantTexture(0.0),
+        nothing
+    )
+    push!(materials, mat_purple)
+
     name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
     MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
@@ -146,6 +162,7 @@ function make_scene18(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     ##############
     ### Part 2 ###
     ##############
+    u_t = Translate(Pnt3(-1.8, 0, 3.6))
     union_shape = SDFUnion(
         0.1,
         sphere1,
@@ -170,79 +187,82 @@ function make_scene18(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             ),
             ShapeCore()
         ),
-        ShapeCore()
+        ShapeCore(u_t, Inv(u_t), false, false)
     )
-    # push!(primitives, Primitive(union_shape, "mat_red", nothing))
+    push!(primitives, Primitive(union_shape, "mat_blue", nothing))
     push!(primitives, Primitive(sphere0, "mat_red", nothing))
 
-    # ##############
-    # ### Part 1 ###
-    # ##############
+    # Parts 1-3 sit in a row on the far side of sphere0, along (1, 0, -2)
 
-    # # Create two primitive shapes
-    # sphere = SDFSphere(
-    #     1.0, 
-    #     RayTracing.ShapeCore(
-    #         Translate(Pnt3(0, 1, 0)),
-    #         Inv(Translate(Pnt3(0, 1, 0))),
-    #         false,
-    #         false
-    #     )
-    # )
-    # box = SDFBox(
-    #     RayTracing.Pnt3(1.0, 1.0, 1.0), 
-    #     RayTracing.ShapeCore()
-    # )
+    ##############
+    ### Part 1 ###
+    ##############
 
-    # # Create a union of the two shapes
-    # u_t = Translate(Pnt3(7, 0, 0))
-    # union_shape = SDFUnion(
-    #     0.1, 
-    #     sphere, 
-    #     box, 
-    #     ShapeCore(
-    #         u_t,
-    #         Inv(u_t),
-    #         false,
-    #         false
-    #     )
-    # )
-    # push!(primitives, Primitive(union_shape, "mat_red", nothing))
+    # Create two primitive shapes
+    p1_sphere = SDFSphere(
+        1.0, 
+        RayTracing.ShapeCore(
+            Translate(Pnt3(0, 1, 0)),
+            Inv(Translate(Pnt3(0, 1, 0))),
+            false,
+            false
+        )
+    )
+    p1_box = SDFBox(
+        RayTracing.Pnt3(1.0, 1.0, 1.0), 
+        RayTracing.ShapeCore()
+    )
 
-    # #############
-    # ## PART 2 ###
-    # #############
+    # Create a union of the two shapes
+    p1_t = Translate(Pnt3(1.35, 0, -2.7))
+    p1_union = SDFUnion(
+        0.1, 
+        p1_sphere, 
+        p1_box, 
+        ShapeCore(
+            p1_t,
+            Inv(p1_t),
+            false,
+            false
+        )
+    )
+    push!(primitives, Primitive(p1_union, "mat_orange", nothing))
 
-    # torus = SDFTorus(
-    #     Vec2(2.0, 1.0),
-    #     ShapeCore()
-    # )
-    # frame_box = SDFFrameBox(
-    #     Pnt3(2.0, 3.0, 2.0),
-    #     0.1,
-    #     ShapeCore()
-    # )
-    # union_shape = SDFUnion(0.5, torus, frame_box, ShapeCore())
-    # push!(primitives, Primitive(union_shape, "mat_blue", nothing))
+    #############
+    ## PART 2 ###
+    #############
 
-    # #############
-    # ## PART 3 ###
-    # #############
+    torus = SDFTorus(
+        Vec2(2.0, 1.0),
+        ShapeCore()
+    )
+    frame_box = SDFFrameBox(
+        Pnt3(2.0, 3.0, 2.0),
+        0.1,
+        ShapeCore()
+    )
+    p2_t = Translate(Pnt3(3.6, 0, -7.2))
+    p2_union = SDFUnion(0.5, torus, frame_box, ShapeCore(p2_t, Inv(p2_t), false, false))
+    push!(primitives, Primitive(p2_union, "mat_purple", nothing))
 
-    # rounded_cone = SDFRoundedCone(
-    #     2.0,
-    #     1.0,
-    #     3.0,
-    #     ShapeCore(),
-    # )
-    # h_t = RotateY(-90.0)
-    # hexagonal_prism = SDFHexagonalPrism(
-    #     Vec2(1.0, 8.0),
-    #     ShapeCore(h_t, Inv(h_t), false, false)
-    # )
-    # u_t = Translate(Pnt3(0, 0, 6))
-    # union_shape = SDFUnion(0.5, rounded_cone, hexagonal_prism, ShapeCore(u_t, Inv(u_t), false, false))
-    # push!(primitives, Primitive(union_shape, "mat_green", nothing))
+    #############
+    ## PART 3 ###
+    #############
+
+    rounded_cone = SDFRoundedCone(
+        2.0,
+        1.0,
+        3.0,
+        ShapeCore(),
+    )
+    h_t = RotateY(-90.0)
+    hexagonal_prism = SDFHexagonalPrism(
+        Vec2(1.0, 8.0),
+        ShapeCore(h_t, Inv(h_t), false, false)
+    )
+    p3_t = Translate(Pnt3(7.2, 0, -14.4))
+    p3_union = SDFUnion(0.5, rounded_cone, hexagonal_prism, ShapeCore(p3_t, Inv(p3_t), false, false))
+    push!(primitives, Primitive(p3_union, "mat_green", nothing))
 
     #############
     ## PART 4 ###
@@ -290,10 +310,10 @@ function make_scene18(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
 
     # Instantiate a Camera
-    look_from = Pnt3(5, 3.5, 2.5)
-    look_at = Pnt3(0, 0, 0)
+    look_at = Pnt3(4.0, 0.5, -8.0)
+    look_from = look_at + 2.5 * Vec3(5, 3.5, 2.5)
     up = Vec3(0, 1, 0)
-    C = PerspectiveCamera(LookAt(look_from, look_at, up), nothing, 0.0, 1.0, 0.0, 1e6, 75.0, film)
+    C = PerspectiveCamera(LookAt(look_from, look_at, up), nothing, 0.0, 1.0, 0.0, 1e6, 60.0, film)
 
     # Instantiate a Sampler
     S = StratifiedSampler(parsed_args["samples-per-pixel"], parsed_args["jitter"])
