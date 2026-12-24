@@ -102,7 +102,9 @@ scene 113: matchbulb
 scene 114: procedural city
     - caffeinate -di julia -t 4 RayTracing.jl --scene-number 114 --image-dim 640 360 --samples-per-pixel 12 --file-name "114-procedural_city.exr"
 scene 115: framebox
-    - caffeinate -di julia -t 4 RayTracing.jl --scene-number 114 --image-dim 500 500 --samples-per-pixel 12 --file-name "114-framebox.exr"
+    - caffeinate -di julia -t 4 RayTracing.jl --scene-number 115 --image-dim 500 500 --samples-per-pixel 12 --file-name "115-framebox.exr"
+scene 116: lunatic
+    - caffeinate -di julia -t auto RayTracing.jl --scene-number 116 --image-dim 1000 1000 --samples-per-pixel 128 --file-name "116-lunatic.exr"
 """
 
 const SCENE_BUILDERS = Dict{Int, Function}(
