@@ -1,15 +1,25 @@
 function sampleT_maj!(
-    callback::Function, ray::AbstractRay, t_max::Float64, 
+    callback::F, ray::AbstractRay, t_max::Float64, 
     u::Float64, sampler::AbstractSampler
-)::Spectrum
+)::Spectrum where {F}
     t_max *= length_pbrt(ray.direction)
     ray = set_direction(ray, normalize(ray.direction))
 
     iter = sample_ray(ray.medium, ray, t_max)
+    if iter isa Nothing
+        return spectrum_from_float(1.0)
+    end
+    # function barrier: specialize the segment loop on the concrete iterator type
+    return _sampleT_maj_loop!(callback, ray, iter, u, sampler)
+end
 
+function _sampleT_maj_loop!(
+    callback::F, ray::AbstractRay, iter::AbstractMajorantIterator,
+    u::Float64, sampler::AbstractSampler
+)::Spectrum where {F}
     T_maj = spectrum_from_float(1.0)
     break_early = false
-    if !(iter isa Nothing)
+    begin
         for seg in iter
             if y_spectrum(seg.sigma_maj) == 0
                 dt = seg.t_max - seg.t_min
