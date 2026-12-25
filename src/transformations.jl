@@ -217,6 +217,12 @@ function Base.:*(t1::Transformation, t2::Transformation)::Transformation
     return Transformation(t1.m * t2.m, t2.inv_m * t1.inv_m)
 end
 
+# PBR 2.7.6: true if transforming the unit axes changes their length
+function has_scale(t::Transformation; tol::Float64=1e-6)::Bool
+    m = t.m
+    return any(i -> abs(m[1, i]^2 + m[2, i]^2 + m[3, i]^2 - 1.0) > tol, 1:3)
+end
+
 # PBR 2.8.1
 # apply transformations to a POINT
 function (t::Transformation)(p::Pnt3)::Pnt3

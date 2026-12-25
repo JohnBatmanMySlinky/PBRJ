@@ -63,6 +63,21 @@ const r = RayTracing.Ray(
     0.0,
     typemax(Float64)
 )
+const tri = RayTracing.Triangle(
+    RayTracing.ShapeCore(),
+    RayTracing.SVector(RayTracing.Pnt3(0.0, 0.0, 0.0), RayTracing.Pnt3(1.0, 0.0, 0.0), RayTracing.Pnt3(0.0, 1.0, 0.0)),
+    nothing,
+    nothing,
+    nothing
+)
+const film = RayTracing.Film(
+    RayTracing.Pnt2i(16, 16),
+    RayTracing.Bounds2(RayTracing.Pnt2(0.0, 0.0), RayTracing.Pnt2(1.0, 1.0)),
+    RayTracing.BoxFilter(RayTracing.Pnt2(0.5, 0.5)),
+    1.0,
+    1.0,
+    "unused.exr"
+)
 @testset "Testing none of these functions produce allocations" begin
     #####################
     ### rand_utils.jl ###
@@ -187,4 +202,14 @@ const r = RayTracing.Ray(
     ##########################
     @test @ballocated(RayTracing.intersect_p(b, r)) == 0
     @test @ballocated(RayTracing.intersect_p(b, r, 1.0 ./ r.direction, RayTracing.is_dir_negative(r.direction))) == 0
+
+    ###################
+    ### triangle.jl ###
+    ###################
+    @test @ballocated(RayTracing.area(tri)) == 0
+
+    ###############
+    ### film.jl ###
+    ###############
+    @test @ballocated(RayTracing.get_sample_bounds(film)) == 0
 end

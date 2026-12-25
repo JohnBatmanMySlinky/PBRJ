@@ -14,6 +14,8 @@ struct DiffuseAreaLight <: AbstractLight
         texmap::Maybe{String}=nothing,
         LL::Float64=1.0
     )
+        # PBRJ assumes area lights are unscaled: shape area/pdf are not scale-corrected
+        @assert !(hasproperty(shape, :core) && has_scale(shape.core.object_to_world)) "DiffuseAreaLight shapes must not have a scaled transform"
         if texmap isa Nothing
             Lmap = nothing
         else

@@ -23,6 +23,7 @@ struct Film
     filter_table_width::Int64
     filter_table::Vector{Float64}
     scale::Float64
+    sample_bounds::Bounds2i
 
     function Film(
         full_resolution::Pnt2i,
@@ -67,7 +68,11 @@ struct Film
             pixels,
             filter_table_width,
             filter_table,
-            scale
+            scale,
+            Bounds2i(
+                floor.(cropped_pixel_bounds.pMin .+ 0.5 .- filter.radius),
+                ceil.(cropped_pixel_bounds.pMax .- 0.5 .+ filter.radius),
+            )
         )
     end
 end
@@ -75,12 +80,8 @@ end
 ########################################
 ######## Misc ##########################
 ########################################
-function get_sample_bounds(f::Film)::Bounds2i
-    return Bounds2i(
-        floor.(f.cropped_pixel_bounds.pMin .+ 0.5 .- f.filter.radius),
-        ceil.(f.cropped_pixel_bounds.pMax .- 0.5 .+ f.filter.radius),
-    )
-end
+# precomputed in the constructor: `filter` is an abstract field, so computing this per call boxes
+get_sample_bounds(f::Film)::Bounds2i = f.sample_bounds
 
 # PBR 7.9.2
 mutable struct FilmTilePixel
