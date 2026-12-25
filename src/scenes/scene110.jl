@@ -228,6 +228,9 @@ function make_scene110(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_lamp_light)
 
+    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
+    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
+
     
 
     transform_dict = Dict{String, ShapeCore}()
@@ -343,8 +346,6 @@ function make_scene110(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     end
 
 
-    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
-    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
     # instantiate accelerator
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")

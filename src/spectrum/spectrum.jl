@@ -21,8 +21,8 @@ function spectrum_from_sampled(lambda::Vector{Float64}, v::Vector{Float64}, n::I
     # aight so (λ_i, v_i) will be at some frequency
     # and this converts that to what ever nSpectralSamples is
 
-    # check lambda is sorted
-    @assert check_monotonic(lambda)
+    # check lambda is strictly increasing (once here, not per interpolate call)
+    @assert all(lambda[i] < lambda[i+1] for i in 1:(length(lambda)-1)) "Wavelengths must be strictly increasing"
     @assert length(lambda) == length(v) == n
 
     if nSpectralSamples == 3
@@ -55,8 +55,8 @@ end
 
 #thank god for ChatGPT
 function interpolate_spectrum_samples(lambda::Vector{Float64}, vals::Vector{Float64}, l::Float64)
-    # Check that lambda values are strictly increasing
-    @assert all(diff(lambda) .> 0) "Wavelengths must be strictly increasing"
+    # NOTE: lambda must be strictly increasing; checked by the caller
+    # (spectrum_from_sampled) so we don't allocate diff(lambda) on every call
     
     # Handle edge cases
     if l <= lambda[1]

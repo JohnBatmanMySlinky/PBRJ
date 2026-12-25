@@ -70,6 +70,9 @@ function make_scene114(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     primitives = Primitive[]
     lights = AbstractLight[]
     materials = AbstractMaterial[]
+    # (shape, material name): materials are created alongside these, so the
+    # Primitives are built after MATERIAL_REGISTRY is set
+    pending_named_prims = Tuple{AbstractShape, String}[]
 
     WORLD_MAX = 100.0
     WORLD_MIN = -100.0
@@ -119,13 +122,17 @@ function make_scene114(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
                 nothing
             )
             for tri in box
-                push!(primitives, Primitive(tri, "mat_$(x)_$(y)", nothing))
+                push!(pending_named_prims, (tri, "mat_$(x)_$(y)"))
             end
         end
     end
 
     name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
     MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
+    for (shape, mat_name) in pending_named_prims
+        push!(primitives, Primitive(shape, mat_name, nothing))
+    end
+
 
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")
     @time bvh = BVH(primitives)
