@@ -11,6 +11,7 @@ struct NanoVDBMedium <: AbstractMedium
     temperature_offset::Float64
     temperature_scale::Float64
     is_emissive::Bool  # false => skip the per-sample temperature lookup
+    Le_table::Vector{Spectrum}  # Le_scale * blackbody(T), T = BB_TABLE_T_MIN + i*BB_TABLE_DT
 
     function NanoVDBMedium(
         render_from_medium::Transformation,
@@ -55,6 +56,9 @@ struct NanoVDBMedium <: AbstractMedium
         #     println("MajorantGridDensities: $x, $y, $z = $(majorant_grid_d[index+1])")
         # end
 
+        is_emissive = NanoVDB.has_temperature(nanovdb_grid) && Le_scale > 0.0
+        Le_table = is_emissive ? build_blackbody_table(Le_scale) : Spectrum[]
+
         return new(
             sigma_a, sigma_s, 
             HenyeyGreenstein(g), 
@@ -66,7 +70,8 @@ struct NanoVDBMedium <: AbstractMedium
             Le_scale,
             temperature_offset,
             temperature_scale,
-            NanoVDB.has_temperature(nanovdb_grid) && Le_scale > 0.0
+            is_emissive,
+            Le_table
         )
     end
 end
@@ -75,8 +80,13 @@ function sample_point(nvdbm::NanoVDBMedium, p::Pnt3)::MediumProperties
     # Scale scattering coefficients by medium density at _p_
     p = Inv(nvdbm.render_from_medium)(p)
 
-    d = NanoVDB.get_sampled_point(nvdbm.nanovdb_grid, p.x, p.y, p.z)
-    LL = nvdbm.is_emissive ? le(nvdbm, p) : spectrum_from_float(0.0)
+    if nvdbm.is_emissive
+        d, temp = NanoVDB.get_sampled_density_temperature(nvdbm.nanovdb_grid, p.x, p.y, p.z)
+        LL = le(nvdbm, Float64(temp))
+    else
+        d = NanoVDB.get_sampled_point(nvdbm.nanovdb_grid, p.x, p.y, p.z)
+        LL = spectrum_from_float(0.0)
+    end
 
     return MediumProperties(nvdbm.sigma_a * d, nvdbm.sigma_s * d, nvdbm.phase, LL)
 end
@@ -95,12 +105,38 @@ function sample_ray(nvdbm::NanoVDBMedium, ray::AbstractRay, ray_t_max::Float64):
     return DDAMajorantIterator(ray, nvdbm.sigma_a + nvdbm.sigma_s, nvdbm.majorant_grid, t_min, t_max)
 end
 
-function le(nvdbm::NanoVDBMedium, p::Pnt3)::Spectrum
-    temp = NanoVDB.get_sampled_temperature(nvdbm.nanovdb_grid, p.x, p.y, p.z)        
-    temp = (temp - nvdbm.temperature_offset) * nvdbm.temperature_scale
-    if (temp <= 100.0)
-        return spectrum_from_float(0.0)
-    else
-        return nvdbm.Le_scale * spectrum_from_sampled(CIE_lambda, blackbody(CIE_lambda, temp), length(CIE_lambda))
+# Blackbody emission lookup table: building a blackbody Spectrum costs ~nCIESamples
+# exp()s + an allocation + a CIE integration, far too much to do per medium sample.
+const BB_TABLE_T_MIN = 100.0
+const BB_TABLE_T_MAX = 20_000.0
+const BB_TABLE_DT = 1.0
+
+function blackbody_spectrum(temp::Float64)::Spectrum
+    return spectrum_from_sampled(CIE_lambda, blackbody(CIE_lambda, temp), length(CIE_lambda))
+end
+
+function build_blackbody_table(Le_scale::Float64)::Vector{Spectrum}
+    n = Int(round((BB_TABLE_T_MAX - BB_TABLE_T_MIN) / BB_TABLE_DT)) + 1
+    table = Vector{Spectrum}(undef, n)
+    Threads.@threads for i in 1:n
+        table[i] = Le_scale * blackbody_spectrum(BB_TABLE_T_MIN + (i - 1) * BB_TABLE_DT)
     end
+    return table
+end
+
+function le(nvdbm::NanoVDBMedium, temp::Float64)::Spectrum
+    temp = (temp - nvdbm.temperature_offset) * nvdbm.temperature_scale
+    if (temp <= BB_TABLE_T_MIN)
+        return spectrum_from_float(0.0)
+    end
+
+    x = (temp - BB_TABLE_T_MIN) / BB_TABLE_DT
+    i = unsafe_trunc(Int64, x) + 1
+    table = nvdbm.Le_table
+    if i >= length(table)
+        # above the table: compute exactly (rare)
+        return nvdbm.Le_scale * blackbody_spectrum(temp)
+    end
+    t = x - (i - 1)
+    @inbounds return (1.0 - t) * table[i] + t * table[i+1]
 end
