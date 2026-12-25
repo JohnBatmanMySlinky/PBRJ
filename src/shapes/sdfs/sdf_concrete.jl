@@ -2,9 +2,14 @@
 ### UTILS ###
 #############
 
-function union_bounding_spheres(sphere1::RayTracing.Sphere, sphere2::RayTracing.Sphere)::RayTracing.Sphere
-    center1 = sphere1.core.world_to_object(RayTracing.Pnt3(0,0,0))
-    center2 = sphere2.core.world_to_object(RayTracing.Pnt3(0,0,0))
+# center of a shape's bounding sphere, in the space of the shape's parent
+bounding_center(s::AbstractImplicitSurface)::Pnt3 = s.core.object_to_world(s.bounding_sphere.core.object_to_world(Pnt3(0, 0, 0)))
+
+# NOTE: child transforms are assumed rigid (no scale) when carrying radii over
+function union_bounding_spheres(left::AbstractImplicitSurface, right::AbstractImplicitSurface)::RayTracing.Sphere
+    sphere1, sphere2 = left.bounding_sphere, right.bounding_sphere
+    center1 = bounding_center(left)
+    center2 = bounding_center(right)
 
     # Get the vector between the centers
     center_vector = center2 - center1
@@ -13,10 +18,10 @@ function union_bounding_spheres(sphere1::RayTracing.Sphere, sphere2::RayTracing.
     # If one sphere contains the other, return the larger one
     if center_distance + sphere2.radius <= sphere1.radius
         # sphere1 completely contains sphere2
-        return sphere1
+        return RayTracing.Sphere(center1, sphere1.radius)
     elseif center_distance + sphere1.radius <= sphere2.radius
         # sphere2 completely contains sphere1
-        return sphere2
+        return RayTracing.Sphere(center2, sphere2.radius)
     end
     
     # Otherwise, create a new sphere that encloses both
@@ -43,26 +48,19 @@ struct SDFUnion <: AbstractSDFOperation
     core::ShapeCore
 
     function SDFUnion(k::Float64, left::AbstractImplicitSurface, right::AbstractImplicitSurface, core::ShapeCore)
-        return new(k, to_shape_handle(left), to_shape_handle(right), union_bounding_spheres(left.bounding_sphere, right.bounding_sphere), core)
+        return new(k, to_shape_handle(left), to_shape_handle(right), union_bounding_spheres(left, right), core)
     end
 end
 
 #####################
 ### OBJECT BOUNDS ###
 #####################
-function ObjectBounds(s::SDFUnion)::Bounds3
+function ObjectBounds(s::Union{AbstractSDFPrimitive, AbstractSDFOperation})::Bounds3
+    c = s.bounding_sphere.core.object_to_world(Pnt3(0, 0, 0))
     r = s.bounding_sphere.radius
     return Bounds3(
-        Pnt3(-r, -r, -r),
-        Pnt3(r, r, r),
-    )
-end
-
-function ObjectBounds(s::AbstractSDFPrimitive)::Bounds3
-    r = s.bounding_sphere.radius
-    return Bounds3(
-        Pnt3(-r, -r, -r),
-        Pnt3(r, r, r),
+        c - Vec3(r, r, r),
+        c + Vec3(r, r, r),
     )
 end
 
@@ -220,40 +218,28 @@ end
 ###################
 
 # Primitive evaluations
-function evaluate(shape::SDFSphere, p::RayTracing.Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
+function evaluate_local(shape::SDFSphere, local_p::Pnt3)::Float64
     return RayTracing.norm(local_p) - shape.radius
 end
 
-function evaluate(shape::SDFDisplacedSphere, p::RayTracing.Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
+function evaluate_local(shape::SDFDisplacedSphere, local_p::Pnt3)::Float64
     d1 = RayTracing.norm(local_p) - shape.radius
     d2 = shape.scale * sin(local_p.x * shape.frequency.x) * sin(local_p.y * shape.frequency.y) * sin(local_p.z * shape.frequency.z)
     return d1 + d2
 end
 
-function evaluate(shape::SDFBox, p::RayTracing.Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
+function evaluate_local(shape::SDFBox, local_p::Pnt3)::Float64
     # Box SDF implementation
     q = abs.(local_p) .- shape.half_extents
     return RayTracing.norm(max.(q, 0.0)) + min(maximum(q), 0.0)
 end
 
-function evaluate(shape::SDFTorus, p::RayTracing.Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
-
+function evaluate_local(shape::SDFTorus, local_p::Pnt3)::Float64
     q = Vec2(sqrt(local_p.x^2 + local_p.z^2) - shape.t.x, local_p.y)
     return sqrt(q.x^2 + q.y^2) - shape.t.y
 end
 
-function evaluate(shape::SDFFrameBox, p::Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
-
+function evaluate_local(shape::SDFFrameBox, local_p::Pnt3)::Float64
     local_p = abs.(local_p) .- shape.b
     q = abs.(local_p .+ shape.e) .- shape.e
     
@@ -264,10 +250,7 @@ function evaluate(shape::SDFFrameBox, p::Pnt3)::Float64
     return min(min(case1, case2), case3)
 end
 
-function evaluate(shape::SDFRoundedCone, p::Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
-
+function evaluate_local(shape::SDFRoundedCone, local_p::Pnt3)::Float64
     # Sampling independent computations
     b = (shape.r1 - shape.r2) / shape.h
     a = sqrt(1.0 - b * b)
@@ -285,10 +268,7 @@ function evaluate(shape::SDFRoundedCone, p::Pnt3)::Float64
     end
 end
 
-function evaluate(shape::SDFHexagonalPrism, p::Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
-
+function evaluate_local(shape::SDFHexagonalPrism, local_p::Pnt3)::Float64
     k = Vec3(-0.8660254, 0.5, 0.57735)
     
     p_abs = abs.(local_p)
@@ -311,10 +291,7 @@ function evaluate(shape::SDFHexagonalPrism, p::Pnt3)::Float64
     return min(max(d.x, d.y), 0.0) + length_pbrt(max.(d, 0.0))
 end
 
-function evaluate(shape::SDFQuad, p::Pnt3)::Float64
-    # Transform point to object space
-    local_p = shape.core.world_to_object(p)
-
+function evaluate_local(shape::SDFQuad, local_p::Pnt3)::Float64
     ba = shape.b - shape.a
     pa = local_p       - shape.a
     cb = shape.c - shape.b
@@ -354,7 +331,8 @@ function normal(shape::SDFQuad, ::Pnt3)::Nml3
 end
 
 # Operation evaluations
-function evaluate(op::SDFUnion, p::RayTracing.Pnt3)::Float64
+# p is in the union's object space; children apply their own transforms
+function evaluate_local(op::SDFUnion, p::Pnt3)::Float64
     a = evaluate(op.left, p)
     b = evaluate(op.right, p)
     
@@ -374,9 +352,19 @@ end
 ### INTERFACE ###
 #################
 
+# Evaluate in the parent's space: apply this shape's transform exactly once
+function evaluate(shape::Union{AbstractSDFPrimitive, AbstractSDFOperation}, p::Pnt3)::Float64
+    return evaluate_local(shape, shape.core.world_to_object(p))
+end
+
 # Main evaluation function - dispatches to specialized methods
 function f(element::AbstractImplicitSurface, p::RayTracing.Pnt3)::Float64
     return evaluate(element, p)
+end
+
+# intersect() already moved the ray into the top-level SDF's object space, so don't transform again
+function f(element::Union{AbstractSDFPrimitive, AbstractSDFOperation}, p::Pnt3)::Float64
+    return evaluate_local(element, p)
 end
 
 # Compatibility with ray evaluation

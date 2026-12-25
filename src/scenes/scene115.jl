@@ -97,6 +97,8 @@ function make_scene115(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     for (ax, mat) in zip(axes, mats)
         T = G * Translate(normalize(ax) * offset) * Rotate(theta, ax)
+        # this look was tuned when SDF transforms were (incorrectly) applied twice, T*T keeps it
+        T = T * T
         box = SDFFrameBox(B, E, ShapeCore(T, Inv(T), false, false))
         push!(primitives, Primitive(box, mat, nothing))
     end
