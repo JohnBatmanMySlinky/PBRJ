@@ -49,6 +49,20 @@ struct Sphere <: AbstractShape
             2pi
         )
     end
+    # partial sphere clipped to z in [z_min, z_max] (object space), PBR 3.2
+    function Sphere(tr::Transformation, radius::Float64, z_min::Float64, z_max::Float64, phi_max::Float64=360.0)
+        zmin = clamp(min(z_min, z_max), -radius, radius)
+        zmax = clamp(max(z_min, z_max), -radius, radius)
+        new(
+            ShapeCore(tr, Inv(tr), false, false),
+            radius,
+            zmin,
+            zmax,
+            acos(clamp(zmin / radius, -1.0, 1.0)),
+            acos(clamp(zmax / radius, -1.0, 1.0)),
+            deg2rad(clamp(phi_max, 0.0, 360.0))
+        )
+    end
 end
 
 # PBR 3.2.1
@@ -113,7 +127,7 @@ function intersect(s::Sphere, r::AbstractRay, ::Bool=false)::Tuple{Bool, Maybe{F
         # improve Interaction
         p *= s.radius ./ distance(p, Pnt3(0,0,0))
         if p.x == 0 && p.y == 0
-            p = Pnt3(1e-5 * radius, p.y, p.z)
+            p = Pnt3(1e-5 * s.radius, p.y, p.z)
         end
 
         # compute phi
@@ -122,7 +136,7 @@ function intersect(s::Sphere, r::AbstractRay, ::Bool=false)::Tuple{Bool, Maybe{F
             phi += 2 * pi
         end
 
-        if (s.zMin > -s.radius && p.z < s.zMin) || (s.zMax < radius && p.z > s.zMax) || phi > s.phiMax
+        if (s.zMin > -s.radius && p.z < s.zMin) || (s.zMax < s.radius && p.z > s.zMax) || phi > s.phiMax
             return false, nothing, nothing
         end
     end
@@ -222,7 +236,7 @@ function intersect_p(s::Sphere, r::AbstractRay)::Bool
         p = at(r, t_shape_hit)
         p = refine_Interaction(p, s)
         phi = compute_phi(p)
-        if (s.zMin > -s.radius && p[3] < s.zMin) || (s.zMax < radius && p[3] > s.zMax) || phi > s.phiMax
+        if (s.zMin > -s.radius && p[3] < s.zMin) || (s.zMax < s.radius && p[3] > s.zMax) || phi > s.phiMax
             return false
         end
     end
