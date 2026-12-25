@@ -4,7 +4,7 @@ struct GridMedium <: AbstractMedium
     sigma_a::Spectrum
     sigma_s::Spectrum
     sigma_scale::Float64
-    phase::AbstractPhaseFunction
+    phase::PhaseFunction
     density_grid::SampledGrid
     temperature_grid::Maybe{SampledGrid}
     le::Spectrum

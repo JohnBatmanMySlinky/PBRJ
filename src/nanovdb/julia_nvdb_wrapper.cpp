@@ -60,7 +60,7 @@ nanovdb::Vec3d at(nanovdb::Vec3d rayo, nanovdb::Vec3d rayd, float t){
 // on linux i get a namespace violation and what ever function is actually called 
 // must have a different order of params; so not only do i need to define my own lerp
 // i gotta call it something stupid
-float lerp_why(float t, float a, float b){
+double lerp_why(double t, double a, double b){
     return a + t * (b - a);
 }
 
@@ -100,8 +100,7 @@ class NanoVDBWrapper {
         std::vector<double> build_majorant_grid(
             int resx, int resy, int resz
         ) {
-            auto temphandle = nanovdb::io::readGrid(jmfp(fpath), "density"); // Temporary handle
-            auto* grid = temphandle.grid<float>();
+            const nanovdb::FloatGrid* grid = density_float_grid;
             auto accessor = grid->getAccessor();
             const nanovdb::BBox<nanovdb::Vec3d> bounds = grid->worldBBox();
             auto bbox = grid->indexBBox();
@@ -155,16 +154,12 @@ class NanoVDBWrapper {
         }
         
         std::tuple<float, float, float, float, float, float> get_WorldBBox() {
-            auto temphandle = nanovdb::io::readGrid(jmfp(fpath), "density"); // Temporary handle
-            auto* grid = temphandle.grid<float>();
-            const nanovdb::BBox<nanovdb::Vec3d> box = grid->worldBBox();
+            const nanovdb::BBox<nanovdb::Vec3d> box = density_float_grid->worldBBox();
             nanovdb::Vec3 mi = box.min();
             nanovdb::Vec3 ma = box.max();
 
-            try {
-                auto temphandle_temp = nanovdb::io::readGrid(jmfp(fpath), "temperature"); // Temporary handle
-                auto* grid_temp = temphandle_temp.grid<float>();
-                const nanovdb::BBox<nanovdb::Vec3d> box_temp = grid_temp->worldBBox();
+            if (temperature_float_grid) {
+                const nanovdb::BBox<nanovdb::Vec3d> box_temp = temperature_float_grid->worldBBox();
                 nanovdb::Vec3 mi_temp = box_temp.min();
                 nanovdb::Vec3 ma_temp = box_temp.max();
                 return {
@@ -175,37 +170,48 @@ class NanoVDBWrapper {
                     std::max(ma[1], ma_temp[1]),
                     std::max(ma[2], ma_temp[2]),
                 };
-            } catch (const std::exception& e) {
-                return {mi[0], mi[1], mi[2], ma[0], ma[1], ma[2]};
-            };
+            }
+            return {mi[0], mi[1], mi[2], ma[0], ma[1], ma[2]};
         }
         
-        float get_sampled_point(double x, double y, double z) {
-            if (!density_float_grid) {
-                throw std::runtime_error("Grid not initialized - call init() first");
-            }
-            // Check for NaN/infinity
+        // Trilinear sample through a ReadAccessor: the 8 stencil lookups mostly hit the
+        // accessor's cached leaf instead of each traversing from the root. The accessor is
+        // local to the call, so this stays thread-safe (grids are read-only).
+        static float sample_grid(const nanovdb::FloatGrid* grid, double x, double y, double z) {
+            auto acc = grid->getAccessor();
+            using Sampler = nanovdb::SampleFromVoxels<decltype(acc), 1, false>;
+            return Sampler(acc)(grid->worldToIndexF(nanovdb::Vec3<float>(x, y, z)));
+        }
+
+        static void check_finite(double x, double y, double z) {
             if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
                 throw std::runtime_error("Invalid coordinates");
             }
-            nanovdb::Vec3<float> pIndex = density_float_grid->worldToIndexF(nanovdb::Vec3<float>(x, y, z));
-            using Sampler = nanovdb::SampleFromVoxels<nanovdb::FloatGrid::TreeType, 1, false>;
-            float d = Sampler(density_float_grid->tree())(pIndex);
-            return d;
+        }
+
+        float get_sampled_point(double x, double y, double z) {
+            check_finite(x, y, z);
+            return sample_grid(density_float_grid, x, y, z);
+        }
+
+        // Density and temperature in one call (saves a Julia->C++ call for emissive media)
+        std::tuple<float, float> get_sampled_density_temperature(double x, double y, double z) {
+            check_finite(x, y, z);
+            float d = sample_grid(density_float_grid, x, y, z);
+            float t = temperature_float_grid ? sample_grid(temperature_float_grid, x, y, z) : 0.0f;
+            return {d, t};
         }
         
+        bool has_temperature() const {
+            return temperature_float_grid != nullptr;
+        }
+
         float get_sampled_temperature(double x, double y, double z) {
             if (!temperature_float_grid) {
                 return 0.0;
             }
-            // Check for NaN/infinity
-            if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
-                throw std::runtime_error("Invalid coordinates");
-            }
-            nanovdb::Vec3<float> pIndex = temperature_float_grid->worldToIndexF(nanovdb::Vec3<float>(x, y, z));
-            using Sampler = nanovdb::SampleFromVoxels<nanovdb::FloatGrid::TreeType, 1, false>;
-            float temp = Sampler(temperature_float_grid->tree())(pIndex);
-            return temp;
+            check_finite(x, y, z);
+            return sample_grid(temperature_float_grid, x, y, z);
         }
         
     private:
@@ -233,9 +239,11 @@ JLCXX_MODULE define_julia_module(jlcxx::Module& mod)
     mod.add_type<NanoVDBWrapper>("NanoVDBWrapper")
         .method("get_WorldBBox", &NanoVDBWrapper::get_WorldBBox)
         .method("get_sampled_point", &NanoVDBWrapper::get_sampled_point)
+        .method("get_sampled_density_temperature", &NanoVDBWrapper::get_sampled_density_temperature)
         .method("build_majorant_grid", &NanoVDBWrapper::build_majorant_grid)
         .method("init", &NanoVDBWrapper::init)
-        .method("get_sampled_temperature", &NanoVDBWrapper::get_sampled_temperature);
+        .method("get_sampled_temperature", &NanoVDBWrapper::get_sampled_temperature)
+        .method("has_temperature", &NanoVDBWrapper::has_temperature);
 
     mod.method("make_NanoVDBWrapper", &make_NanoVDBWrapper);
 }

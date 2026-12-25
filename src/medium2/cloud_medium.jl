@@ -3,7 +3,7 @@ struct CloudMedium <: AbstractMedium
     render_from_medium::Transformation
     sigma_a::Spectrum
     sigma_s::Spectrum
-    phase::AbstractPhaseFunction
+    phase::PhaseFunction
     density::Float64
     wispiness::Float64
     frequency::Float64

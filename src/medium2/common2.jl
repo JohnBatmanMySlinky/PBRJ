@@ -1,7 +1,7 @@
 struct MediumProperties
     sigma_a::Spectrum
     sigma_s::Spectrum
-    phase::AbstractPhaseFunction
+    phase::PhaseFunction
     Le::Spectrum
 end
 

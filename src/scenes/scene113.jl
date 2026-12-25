@@ -85,6 +85,9 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_matchstick_color)
 
+    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
+    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
+
     # key light
     key_light_t = Translate(Pnt3(-7.3736606, 6.133034, -4.33098)) *
         Rotate(1.2462447,  Vec3(0, 0, 1)) * 
@@ -138,7 +141,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         end
         for tris in parse_obj(jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/matchstick_ascii.obj"), inst_t, false, false, nothing)
             for tri in tris
-                # push!(primitives, Primitive(tri, "mat_matchstick_color", nothing))
+                push!(primitives, Primitive(tri, "mat_matchstick_color", nothing))
             end
         end
     end
@@ -153,7 +156,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     for tris in ground
         for tri in tris
-            # push!(primitives, Primitive(tri, "mat_coated_diffuse_1", nothing))
+            push!(primitives, Primitive(tri, "mat_coated_diffuse_1", nothing))
         end
     end 
 
@@ -165,7 +168,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             0.0,
             1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/flame-RENDER-0.64.nvdb"),
-            Pnt3i(256, 256, 256),
+            Pnt3i(64, 64, 64),
             1.25,
             0.01,
             5500.0
@@ -187,7 +190,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         nothing
     )
     for tri in tris
-        # push!(primitives, Primitive(tri, nothing, nothing, flame))
+        push!(primitives, Primitive(tri, nothing, nothing, flame))
     end
 
     flame_indices = Int64[0, 3, 1, 0, 2, 3, 4, 7, 5, 4, 6, 7, 6, 2, 7, 6, 3, 2, 5, 1, 4, 5, 0, 1, 5, 2, 0, 5, 7, 2, 1, 6, 4, 1, 3, 6] .+ 1
@@ -199,7 +202,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             spectrum_from_float(2.0, 2.0, 2.0),
             0.0, 1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/flame_L1-RENDER-0.64.nvdb"),
-            Pnt3i(256, 256, 256), 1.25, 0.01, 5500.0
+            Pnt3i(64, 64, 64), 1.25, 0.01, 5500.0
         ), nothing
     )
     for tri in construct_triangle_mesh(ShapeCore(), 12, Pnt3[
@@ -208,7 +211,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             Pnt3(-2.0299997,  0.37999898, -5.615),   Pnt3(-0.99499977, 0.37999898, -5.615),
             Pnt3(-2.0299997,  1.2849989,  -5.615),   Pnt3(-0.99499977, 1.2849989,  -5.615),
         ], flame_indices, nothing, nothing, nothing, nothing, nothing)
-        # push!(primitives, Primitive(tri, nothing, nothing, flame_L1_mi))
+        push!(primitives, Primitive(tri, nothing, nothing, flame_L1_mi))
     end
 
     flame_R1_mi = MediumInterface(
@@ -218,7 +221,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             spectrum_from_float(2.0, 2.0, 2.0),
             0.0, 1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/flame_R1-RENDER-0.64.nvdb"),
-            Pnt3i(256, 256, 256), 1.25, 0.01, 5500.0
+            Pnt3i(64, 64, 64), 1.25, 0.01, 5500.0
         ), nothing
     )
     for tri in construct_triangle_mesh(ShapeCore(), 12, Pnt3[
@@ -227,7 +230,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             Pnt3(1.3399994,  0.37499914, -3.395),  Pnt3(2.3499994, 0.37499914, -3.395),
             Pnt3(1.3399994,  1.2849991,  -3.395),  Pnt3(2.3499994, 1.2849991,  -3.395),
         ], flame_indices, nothing, nothing, nothing, nothing, nothing)
-        # push!(primitives, Primitive(tri, nothing, nothing, flame_R1_mi))
+        push!(primitives, Primitive(tri, nothing, nothing, flame_R1_mi))
     end
 
     flame_L2_mi = MediumInterface(
@@ -237,7 +240,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             spectrum_from_float(2.0, 2.0, 2.0),
             0.0, 1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/flame_L2-RENDER-0.64.nvdb"),
-            Pnt3i(256, 256, 256), 1.25, 0.01, 5500.0
+            Pnt3i(64, 64, 64), 1.25, 0.01, 5500.0
         ), nothing
     )
     for tri in construct_triangle_mesh(ShapeCore(), 12, Pnt3[
@@ -246,7 +249,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             Pnt3(-2.1549995, 0.37999898, -1.1400003),   Pnt3(-1.1249996, 0.37999898, -1.1400003),
             Pnt3(-2.1549995, 1.2849989,  -1.1400003),   Pnt3(-1.1249996, 1.2849989,  -1.1400003),
         ], flame_indices, nothing, nothing, nothing, nothing, nothing)
-        # push!(primitives, Primitive(tri, nothing, nothing, flame_L2_mi))
+        push!(primitives, Primitive(tri, nothing, nothing, flame_L2_mi))
     end
 
     flame_R2_mi = MediumInterface(
@@ -256,7 +259,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             spectrum_from_float(2.0, 2.0, 2.0),
             0.0, 1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/flame_R2-RENDER-0.64.nvdb"),
-            Pnt3i(256, 256, 256), 1.25, 0.01, 5500.0
+            Pnt3i(64, 64, 64), 1.25, 0.01, 5500.0
         ), nothing
     )
     for tri in construct_triangle_mesh(ShapeCore(), 12, Pnt3[
@@ -265,7 +268,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             Pnt3(1.9449993, 0.37999916, 0.61999965),  Pnt3(2.9599993, 0.37999916, 0.61999965),
             Pnt3(1.9449993, 1.2849991,  0.61999965),  Pnt3(2.9599993, 1.2849991,  0.61999965),
         ], flame_indices, nothing, nothing, nothing, nothing, nothing)
-        # push!(primitives, Primitive(tri, nothing, nothing, flame_R2_mi))
+        push!(primitives, Primitive(tri, nothing, nothing, flame_R2_mi))
     end
 
     flame_L3_mi = MediumInterface(
@@ -275,7 +278,7 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             spectrum_from_float(2.0, 2.0, 2.0),
             0.0, 1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry/flame_L3-RENDER-0.64.nvdb"),
-            Pnt3i(256, 256, 256), 1.25, 0.01, 5500.0
+            Pnt3i(64, 64, 64), 1.25, 0.01, 5500.0
         ), nothing
     )
     for tri in construct_triangle_mesh(ShapeCore(), 12, Pnt3[
@@ -284,11 +287,9 @@ function make_scene113(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             Pnt3(-7.47,  0.37999922, -13.475003),  Pnt3(-6.445, 0.37999922, -13.475003),
             Pnt3(-7.47,  1.2849993,  -13.475003),  Pnt3(-6.445, 1.2849993,  -13.475003),
         ], flame_indices, nothing, nothing, nothing, nothing, nothing)
-        # push!(primitives, Primitive(tri, nothing, nothing, flame_L3_mi))
+        push!(primitives, Primitive(tri, nothing, nothing, flame_L3_mi))
     end
 
-    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
-    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
     # instantiate accelerator
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")

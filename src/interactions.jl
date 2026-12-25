@@ -182,9 +182,9 @@ end
 
 struct MediumInteraction
     core::Interaction
-    phase::Maybe{AbstractPhaseFunction}
+    phase::Maybe{PhaseFunction}
 
-    function MediumInteraction(p::Pnt3, t::Float64, wo::Vec3, m::Union{Handle{:Medium}, AbstractMedium}, phase::Maybe{AbstractPhaseFunction})
+    function MediumInteraction(p::Pnt3, t::Float64, wo::Vec3, m::Union{Handle{:Medium}, AbstractMedium}, phase::Maybe{PhaseFunction})
         return new(Interaction(p, t, wo, MediumInterface(m)), phase)
     end
 end

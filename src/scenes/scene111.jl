@@ -2,6 +2,9 @@ function make_scene111(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     primitives = Primitive[]
     lights = AbstractLight[]
     materials = AbstractMaterial[]
+    # (shape, material name): materials are created alongside these, so the
+    # Primitives are built after MATERIAL_REGISTRY is set
+    pending_named_prims = Tuple{AbstractShape, String}[]
 
     mat_gray = Matte(
         "mat_gray",
@@ -50,9 +53,15 @@ function make_scene111(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
                 ConstantTexture(0.0),
                 nothing
             )
-            push!(primitives, Primitive(s, "mat_$(x)_$(y)", nothing))
+            push!(pending_named_prims, (s, "mat_$(x)_$(y)"))
             push!(materials, mat_tmp)
         end
+    end
+
+    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
+    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
+    for (shape, mat_name) in pending_named_prims
+        push!(primitives, Primitive(shape, mat_name, nothing))
     end
 
     floor = Rectangle(
@@ -81,8 +90,6 @@ function make_scene111(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         push!(primitives, Primitive(tri, "mat_gray", nothing))
     end
 
-    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
-    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
     # instantiate accelerator
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")
