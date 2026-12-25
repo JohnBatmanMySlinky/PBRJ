@@ -2,6 +2,10 @@ struct HenyeyGreenstein <: AbstractPhaseFunction
     g::Float64
 end
 
+# Concrete phase type stored in media / MediumProperties / MediumInteraction.
+# HG is the only phase function; if another is added, make this a small Union.
+const PhaseFunction = HenyeyGreenstein
+
 function phase_HG(hg::HenyeyGreenstein, cos_theta::Float64)::Float64
     denom = 1.0 + hg.g^2 + 2.0 * hg.g * cos_theta
     return (1.0 - hg.g^2) / (denom * sqrt(denom) * 4pi)

@@ -194,6 +194,10 @@ class NanoVDBWrapper {
             return d;
         }
         
+        bool has_temperature() const {
+            return temperature_float_grid != nullptr;
+        }
+
         float get_sampled_temperature(double x, double y, double z) {
             if (!temperature_float_grid) {
                 return 0.0;
@@ -235,7 +239,8 @@ JLCXX_MODULE define_julia_module(jlcxx::Module& mod)
         .method("get_sampled_point", &NanoVDBWrapper::get_sampled_point)
         .method("build_majorant_grid", &NanoVDBWrapper::build_majorant_grid)
         .method("init", &NanoVDBWrapper::init)
-        .method("get_sampled_temperature", &NanoVDBWrapper::get_sampled_temperature);
+        .method("get_sampled_temperature", &NanoVDBWrapper::get_sampled_temperature)
+        .method("has_temperature", &NanoVDBWrapper::has_temperature);
 
     mod.method("make_NanoVDBWrapper", &make_NanoVDBWrapper);
 }

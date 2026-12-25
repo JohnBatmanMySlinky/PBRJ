@@ -1,7 +1,7 @@
 struct NanoVDBMedium <: AbstractMedium
     sigma_a::Spectrum
     sigma_s::Spectrum
-    phase::AbstractPhaseFunction
+    phase::PhaseFunction
     majorant_grid::MajorantGrid
     nanovdb_grid::NanoVDB.NanoVDBWrapperAllocated
     sigma_t::Float64
@@ -10,6 +10,7 @@ struct NanoVDBMedium <: AbstractMedium
     Le_scale::Float64
     temperature_offset::Float64
     temperature_scale::Float64
+    is_emissive::Bool  # false => skip the per-sample temperature lookup
 
     function NanoVDBMedium(
         render_from_medium::Transformation,
@@ -64,7 +65,8 @@ struct NanoVDBMedium <: AbstractMedium
             render_from_medium,
             Le_scale,
             temperature_offset,
-            temperature_scale
+            temperature_scale,
+            NanoVDB.has_temperature(nanovdb_grid) && Le_scale > 0.0
         )
     end
 end
@@ -74,7 +76,7 @@ function sample_point(nvdbm::NanoVDBMedium, p::Pnt3)::MediumProperties
     p = Inv(nvdbm.render_from_medium)(p)
 
     d = NanoVDB.get_sampled_point(nvdbm.nanovdb_grid, p.x, p.y, p.z)
-    LL = le(nvdbm, p)
+    LL = nvdbm.is_emissive ? le(nvdbm, p) : spectrum_from_float(0.0)
 
     return MediumProperties(nvdbm.sigma_a * d, nvdbm.sigma_s * d, nvdbm.phase, LL)
 end

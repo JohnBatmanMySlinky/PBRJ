@@ -2,7 +2,7 @@ struct HomogenousMedium <: AbstractMedium
     sigma_a::Spectrum
     sigma_s::Spectrum
     Le::Spectrum
-    phase::AbstractPhaseFunction
+    phase::PhaseFunction
 end
 
 function HomogenousMedium(

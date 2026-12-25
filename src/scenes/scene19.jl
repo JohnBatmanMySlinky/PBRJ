@@ -35,7 +35,7 @@ function make_scene19(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             0.0,
             1.0,
             jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/bunny_cloud.nvdb"),
-            Pnt3i(256, 256, 256)
+            Pnt3i(64, 64, 64)
         ),
         nothing
     )
