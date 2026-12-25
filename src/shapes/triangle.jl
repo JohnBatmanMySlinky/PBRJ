@@ -469,10 +469,9 @@ function intersect_p(tri::Triangle, ray::AbstractRay, ::Bool=false)::Bool
     return true
 end
 
+# vertices are stored in world space (see constructor), so this is the world-space area
 function area(tri::Triangle)::Float64
-    p0 = tri.core.world_to_object(tri.vertices[1])
-    p1 = tri.core.world_to_object(tri.vertices[2])
-    p2 = tri.core.world_to_object(tri.vertices[3])
+    p0, p1, p2 = tri.vertices
     c = cross(p1 - p0, p2 - p0)
     return 0.5 * sqrt(dot(c, c))
 end

@@ -52,6 +52,7 @@ function render(
         camera_vertices = Vector{Vertex}(undef, i.max_depth + 2)
         light_vertices = Vector{Vertex}(undef, i.max_depth + 1)
         sampled_ei_buf = EndpointInteraction()
+        sampled_ei_buf.camera = i.camera # set once: only read for VTCamera vertices, storing per connection boxes
         sampled_v_buf = Vertex(VTCamera, spectrum_from_float(0.0), sampled_ei_buf, nothing, nothing)
         for pixel in tile_bounds
             for sample_index in 1:sampler.samples_per_pixel
@@ -197,6 +198,7 @@ function render_viz(i::BDPTIntegrator, scene::Scene, parsed_args::Dict)::Array{R
         camera_vertices = Vector{Vertex}(undef, i.max_depth + 2)
         light_vertices = Vector{Vertex}(undef, i.max_depth + 1)
         sampled_ei_buf = EndpointInteraction()
+        sampled_ei_buf.camera = i.camera # set once: only read for VTCamera vertices, storing per connection boxes
         sampled_v_buf = Vertex(VTCamera, spectrum_from_float(0.0), sampled_ei_buf, nothing, nothing)
 
         for pixel in tile_bounds
@@ -521,7 +523,6 @@ function connect_BDPT(
             if (pdf_val > 0) && !is_black(sampled_wi)
                 # initalize dynamically sampled vertex and L for t=1 case
                 sampled_ei_buf.interaction = vis.p1
-                sampled_ei_buf.camera = camera
                 sampled_ei_buf.light = nothing
                 sampled_v_buf.type = VTCamera
                 sampled_v_buf.beta = sampled_wi / pdf_val
@@ -555,7 +556,6 @@ function connect_BDPT(
             sampled_li, wi, pdf_val, vis, _, _ = sample_li(light, get_interaction(pt).core, get_2D!(sampler))
             if pdf_val > 0.0 && !(is_black(sampled_li))
                 sampled_ei_buf.interaction = vis.p1
-                sampled_ei_buf.camera = nothing
                 sampled_ei_buf.light = light
                 sampled_v_buf.type = VTLight
                 sampled_v_buf.beta = sampled_li/(pdf_val*light_pdf)

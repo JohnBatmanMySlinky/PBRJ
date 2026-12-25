@@ -93,11 +93,40 @@ For an overview of scene's I have built, check out: `src/scene_builder.jl`.
 - macro to do function call counting
 - Handle/MultiSet pattern (`src/handle.jl`): replaces abstract-type dispatch (boxing + dynamic dispatch on hot struct fields) with a small isbits `Handle{Category}` + per-type `MultiSet` storage, resolved via `dispatch`. Registered for Shape, Light, Material, Medium, and AlphaTexture.
 
-# Handy Profiling Notes
-## Allocations
-- `julia --track-allocation=user -t 1 RayTracing.jl --scene-number 1 --image-dim 20 20 --samples-per-pixel 4 --filename "yeehaw.exr" --integrator volpath"`
-- `find . -name "*.mem" -delete`
-- `julia scripts/PROFILE.md`
+# Profiling
+Rule of thumb: hunt allocations in the hot loop first, and keep profiling renders tiny (~50x50, 1-4 spp).
+
+## Built-in timing (`@prof`)
+- `@prof "label" expr` instruments a code section with call counts + total time. Single-threaded only (errors if `nthreads() > 1`).
+- Turned on by passing `--profile-output`; writes a per-label table plus overall `@time` stats (time, MiB allocated, GC %).
+- `julia -t 1 RayTracing.jl --scene-number 4 --samples-per-pixel 4 --image-dim 50 50 --profile-output profiling.txt`
+
+## Per-line allocations: `scripts/track_allocations.sh`
+- `sh scripts/track_allocations.sh [scene=7] [dim=50] [spp=4] [top_n=40]`
+- Deletes stale `.mem` files, runs with `--track-allocation=user`, renders once to compile, `Profile.clear_malloc_data()`, renders again (measured), then ranks lines with `Coverage.analyze_malloc`.
+- Report goes to `src/alloc_report_scene<N>.txt`; `.mem` files are cleaned up afterwards.
+- Manual version: `julia --track-allocation=user RayTracing.jl ...` then `find . -name "*.mem" -delete` when done.
+- Benchmark gotcha: alias the module with `const R = RayTracing` before `@ballocated R.f(...)`. A non-const global makes every call look like it allocates.
+
+## Flamegraph: `scripts/PROFILE.jl`
+- `cd src/scripts && julia PROFILE.jl`: builds the scene (edit scene/dims/integrator at the top), renders once to compile, then `@profile`s a second render and writes `flamegraph.html` via ProfileCanvas.
+
+## Wall-clock benchmarking: `scripts/benchmark.sh`
+- `sh scripts/benchmark.sh <iterations> <command...>`: runs a command N times, reports mean / std dev / per-run times.
+- e.g. `sh scripts/benchmark.sh 5 julia -t 4 RayTracing.jl --scene-number 1`
+
+## Regression suite: `test/test_suite.jl`
+- `julia test/test_suite.jl --run-name <name>`: renders every scene in `DEFAULT_SUITE` (64x64, 4 spp, seed 1234) and records time, MiB allocated and GC % per scene.
+- Results: `test/test_suite_results_<name>.txt`; images: `test/benchmark_renders/<name>/`. Diff against an earlier results file (e.g. `test_suite_results_baseline_august_2026.txt`) to see if a branch actually helped.
+
+## Zero-allocation tests: `test/allocation_tests.jl`
+- `cd test && julia allocation_tests.jl`: ~60 `@ballocated(...) == 0` checks on hot-path helpers (sampling routines, math utils, geometry ops). Add a test here when you make a function allocation-free so it stays that way.
+- `scripts/test_isbits.jl`: prints `isbits` for BxDF / Fresnel / Spectrum types. Non-isbits types get heap-allocated in the hot loop.
+
+## Debugging / comparison helpers
+- `scripts/allocations_per_pixel.sh`: renders each pixel of a tiny image separately via `--crop-window` and saves the output per pixel.
+- `scripts/compare_pixels.py`: diffs per-pixel debug values logged by PBRJ against PBRT C++.
+- `scripts/rmse.jl`: `julia scripts/rmse.jl a.png b.png`, RMSE between two renders.
 
 ## Experimenting
 julia -t 4 RayTracing.jl --scene-number 4 --image-dim 250 250 --samples-per-pixel 6 --file-name "yeehaw.exr" --integrator volpath

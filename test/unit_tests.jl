@@ -90,71 +90,39 @@ end
     ### No normals specified
     tri1 = RayTracing.Triangle(
         core,
-        RayTracing.TriangleMesh(
-            core.object_to_world,
-            1,
-            [RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)],
-            [1, 2, 3],
-            [RayTracing.Nml3(0), RayTracing.Nml3(0), RayTracing.Nml3(0)],
-            [1, 2, 3],
-            [RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)],
-            [1, 2, 3],
-            nothing
-        ),
-        0
-    ) 
+        RayTracing.SVector(RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)),
+        nothing,
+        RayTracing.SVector(RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)),
+        nothing
+    )
     # variety 2 of normals
     ### Normals specified
     tri2 = RayTracing.Triangle(
         core,
-        RayTracing.TriangleMesh(
-            core.object_to_world,
-            1,
-            [RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)],
-            [1, 2, 3],
-            [RayTracing.Nml3(0, 0, 1), RayTracing.Nml3(0, 0, 1), RayTracing.Nml3(0, 0, 1)],
-            [1, 2, 3],
-            [RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)],
-            [1, 2, 3],
-            nothing
-        ),
-        0
-    ) 
+        RayTracing.SVector(RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)),
+        RayTracing.SVector(RayTracing.Nml3(0, 0, 1), RayTracing.Nml3(0, 0, 1), RayTracing.Nml3(0, 0, 1)),
+        RayTracing.SVector(RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)),
+        nothing
+    )
     # variety 3 of normals
     ### Normals * -1 specified
     tri3 = RayTracing.Triangle(
         core,
-        RayTracing.TriangleMesh(
-            core.object_to_world,
-            1,
-            [RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)],
-            [1, 2, 3],
-            [RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1)],
-            [1, 2, 3],
-            [RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)],
-            [1, 2, 3],
-            nothing
-        ),
-        0
-    ) 
+        RayTracing.SVector(RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)),
+        RayTracing.SVector(RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1)),
+        RayTracing.SVector(RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)),
+        nothing
+    )
     # variety 4 of normals
     ### Normals specified, reverse orientation tho
     core2 = RayTracing.ShapeCore(RayTracing.Translate(RayTracing.Pnt3(0.0)), RayTracing.Inv(RayTracing.Translate(RayTracing.Pnt3(0.0))), true, false)
     tri4 = RayTracing.Triangle(
         core2,
-        RayTracing.TriangleMesh(
-            core2.object_to_world,
-            1,
-            [RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)],
-            [1, 2, 3],
-            [RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1)],
-            [1, 2, 3],
-            [RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)],
-            [1, 2, 3],
-            nothing
-        ),
-        0
-    ) 
+        RayTracing.SVector(RayTracing.Pnt3(0.0, 0.0, -trisize), RayTracing.Pnt3(0.0, trisize, trisize), RayTracing.Pnt3(0.0, 0.0, trisize)),
+        RayTracing.SVector(RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1), RayTracing.Nml3(0, 0, -1)),
+        RayTracing.SVector(RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,1), RayTracing.Pnt2(0,1)),
+        nothing
+    )
     # tri5 = Triangle() # alpha mask
     tris = (tri1, tri2, tri3, tri4)
 
@@ -189,13 +157,13 @@ end
 
             # testing shading normals
             # if we have normals
-            if sum(sum(tri.mesh.normals)) == 0.0
+            if tri.normals isa Nothing
                 # if no normals are specified we end up here
                 n = RayTracing.Nml3(1, 0, 0) * flip
             else
                 # if normals are specified we need to check where we're coming from
                 # THIS SEEMS LIKE IT SHOULD BE SWAPPED: FUCK
-                if tri.mesh.normals[1].z == -1.0
+                if tri.normals[1].z == -1.0
                     # 'forward' facing specified normals
                     tmpdir = rectz < 0 ? -1.0 : 1.0
                 else
@@ -524,9 +492,9 @@ end
 
 @testset "Low Discrepancy Stuff - sobol_interval_to_index" begin
     # manually verified
-    @test RayTracing.sobol_interval_to_index(UInt32(5), UInt64(6), RayTracing.Pnt2(7, 8)) == 6524
-    @test RayTracing.sobol_interval_to_index(UInt32(8), UInt64(7), RayTracing.Pnt2(0, 0)) == 460544
-    @test RayTracing.sobol_interval_to_index(UInt32(25), UInt64(0), RayTracing.Pnt2(36, 36)) == 20100753653760
+    @test RayTracing.sobol_interval_to_index(UInt32(5), UInt64(6), RayTracing.Pnt2i(7, 8)) == 6524
+    @test RayTracing.sobol_interval_to_index(UInt32(8), UInt64(7), RayTracing.Pnt2i(0, 0)) == 460544
+    @test RayTracing.sobol_interval_to_index(UInt32(25), UInt64(0), RayTracing.Pnt2i(36, 36)) == 20100753653760
 end
 
 @testset "Low Discrepancy Stuff - reverse_bits_32" begin
@@ -560,12 +528,13 @@ function get_random_triangle(v_in::Vector{Float64})::Tuple{Bool, RayTracing.Mayb
     mesh = RayTracing.construct_triangle_mesh(
         RayTracing.ShapeCore(),
         1,
-        3,
         v,
         Int64[1,2,3],
-        RayTracing.Nml3[RayTracing.Nml3(0), RayTracing.Nml3(0), RayTracing.Nml3(0)],
+        nothing,
+        nothing,
         RayTracing.Pnt2[RayTracing.Pnt2(0,0), RayTracing.Pnt2(1,0), RayTracing.Pnt2(1,1)],
-    nothing
+        Int64[1,2,3],
+        nothing
     )
     return true, mesh[1]
 end
@@ -607,13 +576,13 @@ end
         tri_sample_estimate = 0
         for j in 1:count
             u = RayTracing.Pnt2(RayTracing.radical_inverse(0,UInt64(j)), RayTracing.radical_inverse(1, UInt64(j)))
-            ss_p, ss_n, ss_pdf = RayTracing.sample(tri, intr, u)
+            ss_p, ss_n, _, ss_pdf = RayTracing.sample(tri, intr, u)
             @assert ss_pdf > 0.0
             tri_sample_estimate += 1.0 / (count * ss_pdf)
         end
 
         # now compute the subtended solid angle of the triangle in closed from
-        p0, p1, p2 = RayTracing.get_vertices(tri)
+        p0, p1, p2 = tri.vertices
         spherical_area = RayTracing.solid_angle(p0, p1, p2, pc)
         @test error(spherical_area, tri_sample_estimate) < 0.15
     end

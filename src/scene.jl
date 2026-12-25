@@ -1,9 +1,9 @@
-struct Scene
+struct Scene{B<:AbstractBVHAccel}
     lights::Vector{Handle{:Light}}
-    b::AbstractBVHAccel
+    b::B
     bounds::Bounds3
 
-    function Scene(lights::Vector{AbstractLight}, b::AbstractBVHAccel)
-        new(to_light_handle.(lights), b, world_bounds(b))
+    function Scene(lights::Vector{AbstractLight}, b::B) where B<:AbstractBVHAccel
+        new{B}(to_light_handle.(lights), b, world_bounds(b))
     end
 end
