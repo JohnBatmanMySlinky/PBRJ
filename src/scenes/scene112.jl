@@ -28,6 +28,9 @@ function make_scene112(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         push!(materials, mat_tmp)
     end
 
+    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
+    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
+
     # ADD IN OBJ
     transform_dict = Dict{String, ShapeCore}()
     alpha_mask_dict = Dict{String, Maybe{String}}()
@@ -128,8 +131,6 @@ function make_scene112(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         end
     end
 
-    name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
-    MATERIAL_REGISTRY[] = MaterialRegistry(materials, name_index)
 
     # instantiate accelerator
     print("\nThere are " * num2str(length(primitives)) * " objects in the scene, building BVH\n")

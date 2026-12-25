@@ -102,6 +102,30 @@ For an overview of scene's I have built, check out: `src/scene_builder.jl`.
 ## Experimenting
 julia -t 4 RayTracing.jl --scene-number 4 --image-dim 250 250 --samples-per-pixel 6 --file-name "yeehaw.exr" --integrator volpath
 
+## War Story: The `@assert` That Ate My Explosions
+Emissive NanoVDB scenes (20, 22, 113) were unusably slow. Scene 113 (matchbulb) had all its flames commented out because it took eons. I assumed the C++ volume sampling was the bottleneck. Nope. Every time a ray sampled a point inside a fire, `le()` turned its temperature into a color like this:
+
+```
+le()
+ └─ blackbody(CIE_lambda, T)          ← allocate a 470-element array, 470 exp()s
+ └─ spectrum_from_sampled(...)        ← convert that spectrum into RGB
+      └─ loop over 470 wavelengths:
+           └─ interpolate_spectrum_samples(lambda, v, λ)
+                └─ @assert all(diff(lambda) .> 0)   ← !!!
+```
+
+That "are the wavelengths sorted?" sanity check builds a fresh 470-element array via `diff(lambda)`, and it ran 470 times per conversion. Per medium sample that's about **470 heap allocations (~3.5 MB)** and about **220k operations** spent re-checking a constant list. Fire is dense and glowy, so this ran millions of times per render.
+
+The fix:
+1. Check monotonicity **once** in `spectrum_from_sampled`, without allocating (`spectrum/spectrum.jl`).
+2. Blackbody color depends only on temperature, so precompute a **lookup table** (100–20000 K, 1 K steps, `Le_scale` baked in) when the medium is built, and lerp it per sample (`medium2/nanovdb.jl`). It matches the exact calculation within 0.02%.
+
+| Scene 20, 1 spp | Render time |
+|---|---|
+| Before (150×150) | didn't finish in 5.5 min |
+| Assert fix only (300×300) | 23s |
+| Assert fix + blackbody table (300×300) | **8s** |
+
 # JOHNS WORK LOG
 - set up a profiling sweet to measure if branch `profiling` fuckin does anything
 - compare results against `profiling`
