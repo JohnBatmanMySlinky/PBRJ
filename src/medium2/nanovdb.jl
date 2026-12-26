@@ -112,7 +112,10 @@ const BB_TABLE_T_MAX = 20_000.0
 const BB_TABLE_DT = 1.0
 
 function blackbody_spectrum(temp::Float64)::Spectrum
-    return spectrum_from_sampled(CIE_lambda, blackbody(CIE_lambda, temp), length(CIE_lambda))
+    # pbrt-v4's sensor does not divide by CIE_Y_integral (lights instead divide by
+    # SpectrumToPhotometric), so un-normalized medium Le is ~CIE_Y_integral brighter there
+    # than spectrum_from_sampled gives us. Scale up to match pbrt-v4 Lescale values.
+    return CIE_Y_integral * spectrum_from_sampled(CIE_lambda, blackbody(CIE_lambda, temp), length(CIE_lambda))
 end
 
 function build_blackbody_table(Le_scale::Float64)::Vector{Spectrum}
