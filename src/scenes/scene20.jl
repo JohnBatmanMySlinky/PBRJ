@@ -38,7 +38,7 @@ function make_scene20(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             Pnt3i(16, 16, 16),
             5.0,
             1.0,
-            75.0, # 100.0,
+            50.0,
         ),
         nothing
     )
