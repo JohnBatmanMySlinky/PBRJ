@@ -45,14 +45,14 @@ For an overview of scene's I have built, check out: `src/scene_builder.jl`.
 | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/13-disney-cloud.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/14-anemone.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/16-elevator-lobby.png?raw=true) |
 | **17 — Barcelona Pavilion** | **18 — SDFs** | **19 — Bunny Cloud** |
 | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/17-barcelona-pavillion.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/18-SDFs.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/19-bunny-cloud.png?raw=true) |
-| **20 — Explosion** | **21 — San Miguel** | **100 — Fuzzy Bunny** |
-| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/20-explosion.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/21-san-miguel.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/100-fuzzy-bunny.png?raw=true) |
-| **105 — Head** | **106 — Dragon** | **107 — Train Station** |
-| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/105-head.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/106-dragon_10.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/107-train-station.png?raw=true) |
-| **108 — Spherical Cow** | **109 — Voxel Cow** | **110 — Floating Lanterns** |
-| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/108-spherical-cow.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/109-voxel-cow.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/110-floating_lanterns.png?raw=true) |
-| **113 — Matchbulb** | **116 — Lunatic** | |
-| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/113-matchbulb.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/116-lunatic.png?raw=true) | |
+| **20 — Explosion** | **21 — San Miguel** | **22 — Ground Explosion** |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/20-explosion.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/21-san-miguel.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/22-ground-explosion.png?raw=true) |
+| **100 — Fuzzy Bunny** | **105 — Head** | **106 — Dragon** |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/100-fuzzy-bunny.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/105-head.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/106-dragon_10.png?raw=true) |
+| **107 — Train Station** | **108 — Spherical Cow** | **109 — Voxel Cow** |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/107-train-station.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/108-spherical-cow.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/109-voxel-cow.png?raw=true) |
+| **110 — Floating Lanterns** | **113 — Matchbulb** | **116 — Lunatic** |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/110-floating_lanterns.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/113-matchbulb.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/116-lunatic.png?raw=true) |
 
 # A couple little janky bits (mainly so that I don't forget about 'em)
 1. src/notebooks/TEST_nanovdb_indexing.ipynb    

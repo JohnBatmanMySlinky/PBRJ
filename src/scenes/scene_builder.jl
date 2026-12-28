@@ -57,13 +57,13 @@ scene 19: bunny cloud (v4 NanoVDB) 🟨
     - blue floor
     - caffeinate -di julia -t 1 RayTracing.jl --scene-number 19 --image-dim 640 360 --samples-per-pixel 16 --file-name "19-bunny-cloud.exr"
 scene 20: explosion + SimpleVolPathIntegrator (v4 NanoVDB) 🟨
-    - caffeinate -di julia -t auto RayTracing.jl --scene-number 20 --image-dim 1000 1000 --samples-per-pixel 16 --file-name "20-explosion.exr"
+    - caffeinate -di julia -t auto RayTracing.jl --scene-number 20 --image-dim 1000 1000 --samples-per-pixel 64 --file-name "20-explosion.exr"
     - hmmmmm maybe black body is off?
 scene 21: sanmiguel ✅
     - julia -t auto RayTracing.jl --scene-number 21 --image-dim 500 500 --crop-window 0.0 0.0 0.997245 0.745 --samples-per-pixel 16 --file-name "21-san-miguel.exr"
     - check my bullshit mipmap hack
 scene 22: ground explosion ✅
-    - julia -t auto RayTracing.jl --scene-number 22 --image-dim 500 500 --samples-per-pixel 4 --file-name "22-ground-explosion.exr"
+    - julia -t auto RayTracing.jl --scene-number 22 --image-dim 1000 1000 --samples-per-pixel 64 --file-name "22-ground-explosion.exr"
 scene 99: sphere-a-mid 🟨
     - add more interesting materails
     - julia -t auto RayTracing.jl --scene-number 99 --image-dim 500 500 --samples-per-pixel 16 --file-name "99-sphere-a-mid.exr"
@@ -98,7 +98,7 @@ scene 111: RGB screen
 scene 112: ocean n boat
     - julia -t auto RayTracing.jl --scene-number 112 --image-dim 500 500 --samples-per-pixel 16 --file-name "112-ocean-n-boat.exr"
 scene 113: matchbulb
-    - caffeinate -di julia -t 4 RayTracing.jl --scene-number 113 --image-dim 640 360 --samples-per-pixel 12 --file-name "113-matchbulb.exr"
+    - caffeinate -di julia -t 4 RayTracing.jl --scene-number 113 --image-dim 1280 720 --samples-per-pixel 1028 --file-name "113-matchbulb.exr"
 scene 114: procedural city
     - caffeinate -di julia -t 4 RayTracing.jl --scene-number 114 --image-dim 640 360 --samples-per-pixel 12 --file-name "114-procedural_city.exr"
 scene 115: framebox
