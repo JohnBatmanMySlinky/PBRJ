@@ -705,7 +705,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         world_bounds(bvh), 
         l_2_w, 
         Spectrum(1.0, 1.0, 1.0), 
-        jmfp("/Users/johnmyslinski/random_stuff/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
+        jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
         true
     )
     push!(lights, light)

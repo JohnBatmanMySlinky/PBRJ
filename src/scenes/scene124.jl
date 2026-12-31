@@ -222,8 +222,7 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     for object in objects
         for mesh in object
-            push!(primitives, Primitive(mesh, "mat_glass", nothing))
-            push!(primitives, Primitive(mesh, nothing, nothing, green_mi))
+            push!(primitives, Primitive(mesh, "mat_glass", nothing, green_mi))
         end
     end
 
@@ -390,15 +389,15 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     @time bvh = BVH(primitives)
     print("Done building BVH\n")
 
-    l_2_w = Translate(Pnt3(0,0,0))
-    light = InfiniteLight(
-        world_bounds(bvh), 
-        l_2_w, 
-        Spectrum(1.0, 1.0, 1.0), 
-        jmfp("/Users/johnmyslinski/random_stuff/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
-        true
-    )
-    push!(lights, light)
+    # l_2_w = Translate(Pnt3(0,0,0))
+    # light = InfiniteLight(
+    #     world_bounds(bvh), 
+    #     l_2_w, 
+    #     Spectrum(1.0, 1.0, 1.0), 
+    #     jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
+    #     true
+    # )
+    # push!(lights, light)
 
     # Instantiate a Filter
     filter = BoxFilter(Pnt2(.5, .5))

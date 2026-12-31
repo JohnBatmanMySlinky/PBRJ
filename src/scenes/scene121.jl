@@ -18,7 +18,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     texture02 = ImageTexture(
         UVMapping2D(), 
-        jmfp("/Users/jmyslinski/Documents/benedikt-bitterli/veach-ajar/textures/Good Textures_005844.tga"), 
+        jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/textures/GoodTextures_005844.tga"), 
         false,
         nothing,
         0,
@@ -30,7 +30,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     texture03 = ImageTexture(
         UVMapping2D(), 
-        jmfp("/Users/jmyslinski/Documents/benedikt-bitterli/veach-ajar/textures/cherry-wood-texture.tga"), 
+        jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/textures/cherry-wood-texture.tga"), 
         false,
         nothing,
         0,
@@ -201,7 +201,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         "Mesh009_ascii.obj"
     ]
     
-    dirpath = jmfp("/Users/jmyslinski/Documents/benedikt-bitterli/veach-ajar/models/")
+    dirpath = jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/models/")
     objs = String[]
     for (_, _, files) in walkdir(dirpath)
         # LAZILY ignoring nested folders
@@ -236,7 +236,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     end
 
     objects = parse_obj(
-        jmfp("/Users/jmyslinski/Documents/benedikt-bitterli/veach-ajar/models/Mesh011_ascii.obj"),
+        jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/models/Mesh011_ascii.obj"),
         Transformation(Mat4(1.8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2.3, 0, 0, 1)),
         false,
         false,
@@ -275,7 +275,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     ]
     for (mesh, mat, tr) in asdf
         objects = parse_obj(
-            jmfp("/Users/jmyslinski/Documents/benedikt-bitterli/veach-ajar/models/" * mesh),
+            jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/models/" * mesh),
             Transformation(tr),
             false,
             false,
@@ -328,7 +328,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     # Instantiate an Integrator (default: BDPT)
     integrator_arg = parsed_args["integrator"]
     if integrator_arg == "default"
-        I = BDPTIntegratorv3(C, S, parsed_args["max-depth"])
+        I = BDPTIntegrator(C, S, parsed_args["max-depth"])
     elseif integrator_arg == "bdpt"
         I = BDPTIntegrator(C, S, parsed_args["max-depth"])
     elseif integrator_arg == "volpath"

@@ -125,9 +125,7 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     for object in objects
         for mesh in object
-            push!(primitives, Primitive(mesh, "mat_glass113", nothing))
-            push!(primitives, Primitive(mesh, nothing, nothing, tea_mi))
-            # push!(primitives, Primitive(mesh, "mat_glass113", nothing, tea_mi))
+            push!(primitives, Primitive(mesh, "mat_glass113", nothing, tea_mi))
         end
     end
 
@@ -140,9 +138,7 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     for object in objects
         for mesh in object
-            push!(primitives, Primitive(mesh, "mat_glass13", nothing))
-            push!(primitives, Primitive(mesh, nothing, nothing, tea_mi))
-            # push!(primitives, Primitive(mesh, "mat_glass13", nothing, tea_mi))
+            push!(primitives, Primitive(mesh, "mat_glass13", nothing, tea_mi))
         end
     end
 
@@ -172,7 +168,7 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         world_bounds(bvh), 
         l_2_w, 
         Spectrum(1.0, 1.0, 1.0), 
-        jmfp("/Users/johnmyslinski/random_stuff/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
+        jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
         true
     )
     push!(lights, light)

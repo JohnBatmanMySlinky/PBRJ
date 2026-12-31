@@ -7,7 +7,7 @@ function read_image(texmap::String)::Tuple{Vector{RayTracing.Spectrum}, Int64, I
     elseif lowercase(ident) == ".png"
         dat = FileIO.load(texmap)
     elseif lowercase(ident) == ".tga"
-        dat = read_tga(texmap)
+        dat = [RGB{Float64}(p.r / 255, p.g / 255, p.b / 255) for p in read_tga(texmap).pixels]
     elseif lowercase(ident) == ".pfm"
         dat = read_pfm(texmap)
     else
