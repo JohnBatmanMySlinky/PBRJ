@@ -10,7 +10,12 @@ import os
 # PATH = "/home/jmyslinski/random_stuff/pbrt-v3-scenes/head/geometry/"
 # PATH = "/Users/johnmyslinski/Documents/pbrt-v3-scenes/head/geometry/"
 # PATH = "/Users/johnmyslinski/Documents/PBRJ/ref"
-PATH = "/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry"
+# PATH = "/Users/johnmyslinski/Documents/pbrt-v4-volumes/scenes/matchbulb/geometry"
+# PATH = "/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/models/"
+# PATH = "/Users/johnmyslinski/Documents/benedikt-bitterli/veach-bidir/models/"
+# PATH = "/Users/johnmyslinski/Documents/benedikt-bitterli/classroom/models/"
+# PATH = "/Users/johnmyslinski/Documents/benedikt-bitterli/staircase2/models/"
+PATH = "/Users/johnmyslinski/Documents/benedikt-bitterli/teapot-full/models/"
 
 # Convert binary PLY to ASCII PLY
 for root, _, fnames in os.walk(PATH):

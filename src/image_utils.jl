@@ -1,11 +1,15 @@
 function read_image(texmap::String)::Tuple{Vector{RayTracing.Spectrum}, Int64, Int64}
     ident = texmap[end-3:end]
-    if ident == ".exr"
+    if lowercase(ident) == ".exr"
         dat = OpenEXR.load(texmap)
-    elseif (ident == ".jpg") || ident == "jpeg"
+    elseif (lowercase(ident) == ".jpg") || lowercase(ident) == "jpeg"
         dat = FileIO.load(texmap)
-    elseif ident == ".png"
+    elseif lowercase(ident) == ".png"
         dat = FileIO.load(texmap)
+    elseif lowercase(ident) == ".tga"
+        dat = read_tga(texmap)
+    elseif lowercase(ident) == ".pfm"
+        dat = read_pfm(texmap)
     else
         @assert false # NOT IMPLEMENTED
     end

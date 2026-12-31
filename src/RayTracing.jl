@@ -77,6 +77,8 @@ end
 
 ############## Imports #################
 
+include("parsers/parse_tga.jl")
+include("parsers/parse_pfm.jl")
 include("handle.jl")
 include("materials/fourier_bsdf_table.jl")
 include("utils.jl")
@@ -281,6 +283,11 @@ include("scenes/scene113.jl")
 include("scenes/scene114.jl")
 include("scenes/scene115.jl")
 include("scenes/scene116.jl")
+include("scenes/scene121.jl")
+include("scenes/scene122.jl")
+include("scenes/scene123.jl")
+include("scenes/scene124.jl")
+include("scenes/scene125.jl")
 include("scenes/scene_builder.jl")
 include("denoising/edge_avoiding_a_trous.jl")
 include("shapes/sphere_packing.jl")

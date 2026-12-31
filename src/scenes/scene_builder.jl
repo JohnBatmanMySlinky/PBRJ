@@ -121,7 +121,9 @@ const SCENE_BUILDERS = Dict{Int, Function}(
     105 => make_scene105, 106 => make_scene106,  107 => make_scene107,
     108 => make_scene108, 109 => make_scene109,  110 => make_scene110,
     111 => make_scene111, 112 => make_scene112,  113 => make_scene113,
-    114 => make_scene114, 115 => make_scene115,  116 => make_scene116 
+    114 => make_scene114, 115 => make_scene115,  116 => make_scene116,
+    121 => make_scene121, 122 => make_scene122, 123 => make_scene123,
+    124 => make_scene124, 125 => make_scene125  
 )
 
 function build_scene(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
