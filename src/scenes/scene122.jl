@@ -3,6 +3,13 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     lights = AbstractLight[]
     materials = AbstractMaterial[]
 
+    # pbrt-v4 coateddiffuse -> Plastic: effective albedo of a Lambertian base under a
+    # smooth eta=1.5 coat, rho (1 - Fe)(1 - Fi) / (1 - rho Fi), with Fe the hemispherical
+    # average Fresnel from outside and Fi = 1 - (1 - Fe) / eta^2 from inside
+    Fe = 0.092
+    Fi = 1.0 - (1.0 - Fe) / 1.5^2
+    coat_kd(rho) = rho * (1.0 - Fe) * (1.0 - Fi) / (1.0 - rho * Fi)
+
     # MATERIALS
     mat_gray = Matte(
         "mat_gray",
@@ -67,7 +74,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_flagred = Matte(
         "mat_flagred",
-        ConstantTexture(spectrum_from_float(0.8, 0.008214, 0.8)),
+        ConstantTexture(spectrum_from_float(0.8, 0.008214, 0.0)),
         ConstantTexture(0.0),
         nothing
     )
@@ -104,14 +111,6 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         nothing
     )
     push!(materials, mat_projectorscreen)
-
-    mat_stickynote = Matte(
-        "mat_stickynote",
-        ConstantTexture(spectrum_from_float(0.612066, 0.612066, 0.612066)),
-        ConstantTexture(0.0),
-        nothing
-    )
-    push!(materials, mat_stickynote)
 
     mat_whiteboard = Matte(
         "mat_whiteboard",
@@ -219,7 +218,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_ceilinglight = Plastic(
         "mat_ceilinglight",
-        ConstantTexture(spectrum_from_float(0.647814, 0.647814, 0.647814)),  # Kd
+        ConstantTexture(spectrum_from_float(coat_kd(0.647814))),  # Kd
         ConstantTexture(spectrum_from_float(1.0)),                           # Ks
         ConstantTexture(0.1),    # roughness
         nothing,                 # u_roughness
@@ -239,7 +238,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_blackplastic = Plastic(
         "mat_blackplastic",
-        ConstantTexture(spectrum_from_float(0.00631, 0.00631, 0.00631)),  # Kd
+        ConstantTexture(spectrum_from_float(coat_kd(0.00631))),  # Kd
         ConstantTexture(spectrum_from_float(1.0)),                        # Ks
         ConstantTexture(0.1),    # roughness
         nothing,                 # u_roughness
@@ -275,7 +274,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_whiteboard3 = Plastic(
         "mat_whiteboard3",
-        ConstantTexture(spectrum_from_float(0.908, 0.908, 0.908)),  # Kd, v4 reflectance = 1.0
+        ConstantTexture(spectrum_from_float(coat_kd(1.0))),  # Kd
         ConstantTexture(spectrum_from_float(1.0)),                  # Ks
         ConstantTexture(0.05),   # roughness
         nothing,                 # u_roughness
@@ -287,7 +286,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_chairwood = Plastic(
         "mat_chairwood",
-        texture02,                              # Kd, must be an AbstractTexture{Spectrum}
+        texture02,                              # Kd, NOT coat_kd converted (texture)
         ConstantTexture(spectrum_from_float(1.0)),   # Ks
         ConstantTexture(0.05),   # roughness
         nothing,                 # u_roughness
@@ -336,18 +335,6 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         nothing
     )
     push!(materials, mat_woodframe)
-
-    mat_flourescenttube = Plastic(
-        "mat_flourescenttube",
-        ConstantTexture(spectrum_from_float(0.353, 0.353, 0.353)),  # Kd = coat_kd(0.612066)
-        ConstantTexture(spectrum_from_float(1.0)),                  # Ks
-        ConstantTexture(0.001),  # roughness
-        nothing,                 # u_roughness
-        nothing,                 # v_roughness
-        nothing,                 # bump_map
-        false                    # remap_roughness
-    )
-    push!(materials, mat_flourescenttube)
 
     mat_whiteboardframe = Matte(
         "mat_whiteboardframe",
@@ -427,7 +414,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_fluorescenttube = Plastic(
         "mat_fluorescenttube",
-        ConstantTexture(spectrum_from_float(0.353, 0.353, 0.353)),  # Kd = coat_kd(0.612066)
+        ConstantTexture(spectrum_from_float(coat_kd(0.612066))),  # Kd
         ConstantTexture(spectrum_from_float(1.0)),                  # Ks
         ConstantTexture(0.001),  # roughness
         nothing,                 # u_roughness
@@ -478,6 +465,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     mat_dict["Mesh057_ascii.obj"] = "mat_black"
     mat_dict["Mesh061_ascii.obj"] = "mat_black"
     mat_dict["Mesh077_ascii.obj"] = "mat_black"
+    mat_dict["Mesh054_ascii.obj"] = "mat_black"
 
     mat_dict["Mesh052_ascii.obj"] = "mat_blackplastic"
 
@@ -542,9 +530,10 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     mat_dict["Mesh056_ascii.obj"] = "mat_lectern"
     mat_dict["Mesh016_ascii.obj"] = "mat_lectern"
     mat_dict["Mesh015_ascii.obj"] = "mat_lectern"
-    mat_dict["Mesh014_ascii.obj"] = "mat_lectern"
+    
+    mat_dict["Mesh025_ascii.obj"] = "mat_woodframe"
 
-    mat_dict["Mesh054_ascii.obj"] = "mat_woodframe"
+    mat_dict["Mesh014_ascii.obj"] = "mat_hallway"
 
     mat_dict["Mesh065_ascii.obj"] = "mat_bookshelf"
 
@@ -566,7 +555,7 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_dict["Mesh003_ascii.obj"] = "mat_speakers"
 
-    mat_dict["Mesh020_ascii.obj"] = "mat_flourescenttube"
+    mat_dict["Mesh020_ascii.obj"] = "mat_fluorescenttube"
 
     mat_dict["Mesh002_ascii.obj"] = "mat_ceilinglight"
 
@@ -577,22 +566,14 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     mat_dict["Mesh001_ascii.obj"] = "mat_bin1"
 
 
+    # loaded below with their own transforms
     commented_out = [
-        "Mesh049_ascii.obj", "Mesh035_ascii.obj", 
-        "Mesh035_ascii.obj", "Mesh035_ascii.obj", 
-        "Mesh035_ascii.obj"
+        "Mesh000_ascii.obj", "Mesh004_ascii.obj", "Mesh034_ascii.obj",
+        "Mesh035_ascii.obj", "Mesh049_ascii.obj"
     ]
-    
+
     dirpath = jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/classroom/models/")
-    objs = String[]
-    for (_, _, files) in walkdir(dirpath)
-        # LAZILY ignoring nested folders
-        for file in files
-            if endswith(file, "_ascii.obj")
-                push!(objs, file)
-            end
-        end
-    end
+    objs = [f for f in readdir(dirpath) if endswith(f, "_ascii.obj")]
     for obj_file in objs
         if !(obj_file in commented_out)
         # if obj_file in commented_in
@@ -705,13 +686,13 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         world_bounds(bvh), 
         l_2_w, 
         Spectrum(1.0, 1.0, 1.0), 
-        jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
+        jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/classroom/textures/Skydome.pfm"),
         true
     )
     push!(lights, light)
 
     # Instantiate a Filter
-    filter = BoxFilter(Pnt2(.5, .5))
+    filter = TriangleFilter(Pnt2(1.0, 1.0))
 
     # Instantiate a Film
     film = Film(
@@ -734,14 +715,18 @@ function make_scene122(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     C = PerspectiveCamera(C_t, nothing, 0.0, 1.0, 0.0, 1e6, 35.9834, film)
 
     # Instantiate a Sampler
-    S = StratifiedSampler(parsed_args["samples-per-pixel"], parsed_args["jitter"])
+    S = SobolSampler(
+        parsed_args["samples-per-pixel"],
+        get_sample_bounds(film),
+        Int8(2)
+    )
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
     
     # Instantiate Scene
     print("There are " * num2str(length(lights)) * " lights in the scene\n")
     scene = Scene(lights, bvh)
     
-    # Instantiate an Integrator (default: BDPT)
+    # Instantiate an Integrator (default: volpath)
     integrator_arg = parsed_args["integrator"]
     if integrator_arg == "default"
         I = VolPathIntegratorv3(C, S, parsed_args["max-depth"])

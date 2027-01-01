@@ -174,7 +174,7 @@ function make_scene125(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     # push!(lights, light)
 
     # Instantiate a Filter
-    filter = BoxFilter(Pnt2(.5, .5))
+    filter = TriangleFilter(Pnt2(1.0, 1.0))
 
     # Instantiate a Film
     film = Film(
@@ -197,7 +197,11 @@ function make_scene125(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     C = PerspectiveCamera(C_t, nothing, 0.0, 1.0, 0.0, 1e6, 35.0, film)
 
     # Instantiate a Sampler
-    S = StratifiedSampler(parsed_args["samples-per-pixel"], parsed_args["jitter"])
+    S = SobolSampler(
+        parsed_args["samples-per-pixel"],
+        get_sample_bounds(film),
+        Int8(2)
+    )
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
     
     # Instantiate Scene

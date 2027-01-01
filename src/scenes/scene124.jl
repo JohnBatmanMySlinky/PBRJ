@@ -109,13 +109,13 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_spotholder)
 
-    mat_white = Matte(
-        "mat_white",
-        ConstantTexture(spectrum_from_float(1.0, 1.0, 1.0)),
+    mat_black = Matte(
+        "mat_black",
+        ConstantTexture(spectrum_from_float(0.0, 0.0, 0.0)),
         ConstantTexture(0.0),
         nothing
     )
-    push!(materials, mat_white)
+    push!(materials, mat_black)
 
     mat_metal = Metal(
         "mat_metal",
@@ -173,7 +173,7 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_dict["Mesh011_ascii.obj"] = "mat_floortiles"
 
-    commented_out = ["Mesh0114_ascii.obj"] # --> Medium
+    commented_out = ["Mesh014_ascii.obj"] # --> loaded below with glass + green medium
     
     dirpath = jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/staircase2/models/")
     objs = String[]
@@ -226,82 +226,26 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         end
     end
 
-    disk_t = Transformation(Mat4(
-        1, -1.50996e-7, -1.50996e-7, 0,
-        1.50996e-7, 1, 8.74227e-8, 0,
-        1.50996e-7, -8.74228e-8, 1,
-        0, 1.80703, 5.61029, 1.498, 1
-    ))
-    disk = Disk(
-        disk_t,
-        0.0,
-        0.104916,
-        0.0,
-        360.0,
-        false,
-        false
-    )
-    area_light = DiffuseAreaLight(spectrum_from_float(1.5, 1.5, 1.5), disk, false)
-    push!(lights, area_light)
-    push!(primitives, Primitive(disk, "mat_white", area_light))
-
-    disk_t = Transformation(Mat4(
-        1, -1.50996e-7, -1.50996e-7, 0,
-        1.50996e-7, 1, 8.74228e-8, 0,
-        1.50996e-7, -8.74228e-8, 1, 0,
-        -4.82824, 5.61029, 1.498, 1
-    ))
-    disk = Disk(
-        disk_t,
-        0.0,
-        0.104916,
-        0.0,
-        360.0,
-        false,
-        false
-    )
-    area_light = DiffuseAreaLight(spectrum_from_float(1.5, 1.5, 1.5), disk, false)
-    push!(lights, area_light)
-    push!(primitives, Primitive(disk, "mat_white", area_light))
-
-    disk_t = Transformation(Mat4(
-        1, -1.50996e-7, -1.50996e-7, 0,
-        1.50996e-7, 1, 8.74227e-8, 0,
-        1.50996e-7, -8.74228e-8, 1, 0,
-        -8.14588, 5.61029, 1.498, 1
-    ))
-    disk = Disk(
-        disk_t,
-        0.0,
-        0.104916,
-        0.0,
-        360.0,
-        false,
-        false
-    )
-    area_light = DiffuseAreaLight(spectrum_from_float(1.5, 1.5, 1.5), disk, false)
-    push!(lights, area_light)
-    push!(primitives, Primitive(disk, "mat_white", area_light))
-
-    disk_t = Transformation(Mat4(
-        1, -1.50996e-7, -1.50996e-7, 0, 
-        1.50996e-7, 1, 8.74227e-8, 0,
-        1.50996e-7, -8.74228e-8, 1, 0,
-        -11.4635, 5.61029, 1.498, 1
-    ))
-    disk = Disk(
-        disk_t,
-        0.0,
-        0.104916,
-        0.0,
-        360.0,
-        false,
-        false
-    )
-    area_light = DiffuseAreaLight(spectrum_from_float(1.5, 1.5, 1.5), disk, false)
-    push!(lights, area_light)
-    push!(primitives, Primitive(disk, "mat_white", area_light))
-
+    # five disk spot lights, (x translation, radius)
+    disk_params = [
+        (1.80703, 0.104916),
+        (-1.5106, 0.104916),
+        (-4.82824, 0.104916),
+        (-8.14588, 0.104916),
+        (-11.4635, 0.104919),
+    ]
+    for (x, r) in disk_params
+        disk_t = Transformation(Mat4(
+            1, -1.50996e-7, -1.50996e-7, 0,
+            1.50996e-7, 1, 8.74227e-8, 0,
+            1.50996e-7, -8.74228e-8, 1, 0,
+            x, 5.61029, 1.498, 1
+        ))
+        disk = Disk(disk_t, 0.0, r, 0.0, 360.0, false, false)
+        area_light = DiffuseAreaLight(spectrum_from_float(1.5, 1.5, 1.5), disk, false)
+        push!(lights, area_light)
+        push!(primitives, Primitive(disk, "mat_black", area_light))
+    end
 
     light_dict = Dict(
         # four small quads, facing +z (reordered)
@@ -380,7 +324,7 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         for tri in tris
             area_light = DiffuseAreaLight(quad.L, tri, false)
             push!(lights, area_light)
-            push!(primitives, Primitive(tri, "mat_white", area_light))
+            push!(primitives, Primitive(tri, "mat_black", area_light))
         end
     end
 
@@ -389,18 +333,8 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     @time bvh = BVH(primitives)
     print("Done building BVH\n")
 
-    # l_2_w = Translate(Pnt3(0,0,0))
-    # light = InfiniteLight(
-    #     world_bounds(bvh), 
-    #     l_2_w, 
-    #     Spectrum(1.0, 1.0, 1.0), 
-    #     jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
-    #     true
-    # )
-    # push!(lights, light)
-
     # Instantiate a Filter
-    filter = BoxFilter(Pnt2(.5, .5))
+    filter = TriangleFilter(Pnt2(1.0, 1.0))
 
     # Instantiate a Film
     film = Film(
@@ -423,14 +357,18 @@ function make_scene124(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     C = PerspectiveCamera(C_t, nothing, 0.0, 1.0, 0.0, 1e6, 70.0, film)
 
     # Instantiate a Sampler
-    S = StratifiedSampler(parsed_args["samples-per-pixel"], parsed_args["jitter"])
+    S = SobolSampler(
+        parsed_args["samples-per-pixel"],
+        get_sample_bounds(film),
+        Int8(2)
+    )
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
     
     # Instantiate Scene
     print("There are " * num2str(length(lights)) * " lights in the scene\n")
     scene = Scene(lights, bvh)
     
-    # Instantiate an Integrator (default: BDPT)
+    # Instantiate an Integrator (default: volpath)
     integrator_arg = parsed_args["integrator"]
     if integrator_arg == "default"
         I = VolPathIntegratorv3(C, S, parsed_args["max-depth"])

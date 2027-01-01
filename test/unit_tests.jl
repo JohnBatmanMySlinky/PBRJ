@@ -325,6 +325,76 @@ end
 #     @test pdf_from_sample_le ≈ pdf_from_sample_li
 # end
 
+@testset "Equal Area Sphere <-> Square round trip" begin
+    # the polynomial atan approximation used to be ~2e-6 off, enough to move
+    # samples into a neighboring cell of the infinite light's distribution
+    Random.seed!(1)
+    max_err = 0.0
+    for _ in 1:100_000
+        uv = RayTracing.Pnt2(rand(), rand())
+        uv2 = RayTracing.equal_area_sphere_to_square(RayTracing.equal_area_square_to_sphere(uv))
+        max_err = max(max_err, maximum(abs.(uv2 .- uv)))
+    end
+    @test max_err < 1e-12
+end
+
+@testset "Infinite Light (octahedral) - teapot-full envmap" begin
+    envmap = jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/teapot-full/textures/envmap.pfm")
+    if !isfile(envmap)
+        @test_skip "missing $envmap"
+    else
+        # same light as scene123: light +z -> world +y
+        l2w = RayTracing.Transformation(RayTracing.Mat4(-0.386527, 0, 0.922278, 0, -0.922278, 0, -0.386527, 0, 0, 1, 0, 0, 0, 0, 0, 1))
+        il = RayTracing.InfiniteLight(
+            RayTracing.Bounds3((-1.0, -1.0, -1.0), (1.0, 1.0, 1.0)),
+            l2w,
+            RayTracing.Spectrum(1.0, 1.0, 1.0),
+            envmap,
+            true
+        )
+        lum(s) = (s[1] + s[2] + s[3]) / 3
+        inter = RayTracing.Interaction()
+
+        @testset "pdf_li matches sample_li pdf" begin
+            Random.seed!(1)
+            n_bad = 0
+            for _ in 1:50_000
+                _, wi, pdf_val, _ = RayTracing.sample_li(il, inter, RayTracing.Pnt2(rand(), rand()))
+                pdf_val > 0 || continue
+                n_bad += !isapprox(RayTracing.pdf_li(il, inter, wi), pdf_val, rtol=1e-6)
+            end
+            @test n_bad == 0
+        end
+
+        @testset "floor irradiance" begin
+            # irradiance on a world +y facing surface, integrated directly from the
+            # .pfm with pbrt's equal-area mapping (numpy, outside PBRJ)
+            E_ref = 2.057
+            Random.seed!(1)
+            N = 200_000
+
+            # le() with uniform sphere directions
+            acc = 0.0
+            for _ in 1:N
+                z = 1 - 2rand(); r = sqrt(max(0, 1 - z^2)); ph = 2pi * rand()
+                w = RayTracing.Vec3(r * cos(ph), r * sin(ph), z)
+                w[2] > 0 || continue
+                acc += lum(RayTracing.le(il, RayTracing.Ray(RayTracing.Pnt3(0.0), w, 0.0, Inf))) * w[2]
+            end
+            @test isapprox(4pi * acc / N, E_ref, rtol=0.03)
+
+            # sample_li (importance sampled, the NEE path)
+            acc = 0.0
+            for _ in 1:N
+                L, wi, pdf_val, _ = RayTracing.sample_li(il, inter, RayTracing.Pnt2(rand(), rand()))
+                (pdf_val > 0 && wi[2] > 0) || continue
+                acc += lum(L) * wi[2] / pdf_val
+            end
+            @test isapprox(acc / N, E_ref, rtol=0.03)
+        end
+    end
+end
+
 
 @testset "samplers v2" begin
     @test stratum = RayTracing.permutation_element(UInt32(0), UInt32(36), 400) == 26

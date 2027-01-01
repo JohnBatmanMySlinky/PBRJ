@@ -13,8 +13,8 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     push!(materials, mat_gray)
 
     texture01 = Checker2DTexture(
-        spectrum_from_float(0.725, 0.71, 0.68),
-        spectrum_from_float(0.325, 0.31, 0.25),
+        spectrum_from_float(0.325, 0.31, 0.25),  # tex1
+        spectrum_from_float(0.725, 0.71, 0.68),  # tex2
         Vec2(20.0, 20.0),
         nothing
     )
@@ -39,17 +39,17 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_glass15)
 
-    mat_glass13 = Glass(
-        "mat_glass13",
+    mat_glass133 = Glass(
+        "mat_glass133",
         ConstantTexture(spectrum_from_float(1.0)),
         ConstantTexture(spectrum_from_float(1.0)),
         ConstantTexture(0.0),
         ConstantTexture(0.0),
-        ConstantTexture(1.3),
+        ConstantTexture(1.33),
         nothing,
         false
     )
-    push!(materials, mat_glass13)
+    push!(materials, mat_glass133)
 
     mat_glass113 = Glass(
         "mat_glass113",
@@ -63,10 +63,12 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     push!(materials, mat_glass113)
 
-    tea_mi = MediumInterface(
-        HomogenousMedium(spectrum_from_float(0.1486, 0.321, 0.736), spectrum_from_float(0.0, 0.0, 0.0)),
-        nothing
-    )
+    # one tea medium shared by both tea boundaries
+    tea = HomogenousMedium(spectrum_from_float(0.1486, 0.321, 0.736), spectrum_from_float(0.0, 0.0, 0.0))
+    # Mesh002, tea/air surface (eta 1.33): normals point up into the air, tea is inside
+    tea_inside_mi = MediumInterface(tea, nothing)
+    # Mesh000, glass/tea wall (eta 1.5/1.33 = 1.13): normals point into the tea, glass is inside
+    tea_outside_mi = MediumInterface(nothing, tea)
 
 
     name_index = Dict(mat.name => i for (i, mat) in enumerate(materials))
@@ -80,7 +82,7 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     mat_dict["Mesh003_ascii.obj"] = "mat_glass15"
 
 
-    commented_out = ["Mesh000_ascii.obj", "Mesh002_ascii.obj"] # --> Medium
+    commented_out = ["Mesh000_ascii.obj", "Mesh002_ascii.obj"] # --> loaded below with the tea medium
     
     dirpath = jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/teapot-full/models/")
     objs = String[]
@@ -125,7 +127,7 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     for object in objects
         for mesh in object
-            push!(primitives, Primitive(mesh, "mat_glass113", nothing, tea_mi))
+            push!(primitives, Primitive(mesh, "mat_glass113", nothing, tea_outside_mi))
         end
     end
 
@@ -138,7 +140,7 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     )
     for object in objects
         for mesh in object
-            push!(primitives, Primitive(mesh, "mat_glass13", nothing, tea_mi))
+            push!(primitives, Primitive(mesh, "mat_glass133", nothing, tea_inside_mi))
         end
     end
 
@@ -151,7 +153,8 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         ],
         Int64[0, 1, 2, 0, 2, 3] .+ 1,
         nothing, nothing,
-        nothing, nothing,
+        Pnt2[Pnt2(0, 0), Pnt2(1, 0), Pnt2(1, 1), Pnt2(0, 1)],
+        Int64[0, 1, 2, 0, 2, 3] .+ 1,
         nothing
     )
     for tri in ground_tris
@@ -168,13 +171,13 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         world_bounds(bvh), 
         l_2_w, 
         Spectrum(1.0, 1.0, 1.0), 
-        jmfp("/Users/johnmyslinski/Documents/pbrt-v4-scenes/bunny-cloud/textures/sky.exr"),
+        jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/teapot-full/textures/envmap.pfm"),
         true
     )
     push!(lights, light)
 
     # Instantiate a Filter
-    filter = BoxFilter(Pnt2(.5, .5))
+    filter = TriangleFilter(Pnt2(1.0, 1.0))
 
     # Instantiate a Film
     film = Film(
@@ -197,14 +200,18 @@ function make_scene123(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     C = PerspectiveCamera(C_t, nothing, 0.0, 1.0, 0.0, 1e6, 20.114292, film)
 
     # Instantiate a Sampler
-    S = StratifiedSampler(parsed_args["samples-per-pixel"], parsed_args["jitter"])
+    S = SobolSampler(
+        parsed_args["samples-per-pixel"],
+        get_sample_bounds(film),
+        Int8(2)
+    )
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
     
     # Instantiate Scene
     print("There are " * num2str(length(lights)) * " lights in the scene\n")
     scene = Scene(lights, bvh)
     
-    # Instantiate an Integrator (default: BDPT)
+    # Instantiate an Integrator (default: volpath)
     integrator_arg = parsed_args["integrator"]
     if integrator_arg == "default"
         I = VolPathIntegratorv3(C, S, parsed_args["max-depth"])

@@ -51,7 +51,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_table = Matte(
         "mat_table",
-        texture01,
+        texture02,
         ConstantTexture(0.0),
         nothing
     )
@@ -186,31 +186,24 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
     mat_dict["Mesh005_ascii.obj"] = "mat_doorframe"
 
-    mat_dict["Mesh001_ascii.obj"] = "mat_glass"
-    mat_dict["Mesh002_ascii.obj"] = "mat_glass"
-    mat_dict["Mesh003_ascii.obj"] = "mat_glass"
-    mat_dict["Mesh007_ascii.obj"] = "mat_glass"
-    mat_dict["Mesh014_ascii.obj"] = "mat_glass"
+    mat_dict["Mesh001_ascii.obj"] = "mat_diffuse"
+    mat_dict["Mesh002_ascii.obj"] = "mat_diffuse"
+    mat_dict["Mesh003_ascii.obj"] = "mat_diffuse"
+    mat_dict["Mesh007_ascii.obj"] = "mat_diffuse"
 
     mat_dict["Mesh004_ascii.obj"] = "mat_table"
 
 
+    # loaded below with their own transforms
     commented_out = [
-        "Mesh011_ascii.obj",
         "Mesh000_ascii.obj",
-        "Mesh009_ascii.obj"
+        "Mesh009_ascii.obj",
+        "Mesh011_ascii.obj",
+        "Mesh014_ascii.obj"
     ]
-    
+
     dirpath = jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/models/")
-    objs = String[]
-    for (_, _, files) in walkdir(dirpath)
-        # LAZILY ignoring nested folders
-        for file in files
-            if endswith(file, "_ascii.obj")
-                push!(objs, file)
-            end
-        end
-    end
+    objs = [f for f in readdir(dirpath) if endswith(f, "_ascii.obj")]
     for obj_file in objs
         if !(obj_file in commented_out)
         # if obj_file in commented_in
@@ -224,24 +217,22 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
             )
             for object in objects
                 for mesh in object
-                    if obj_file in keys(mat_dict)
-                        tmp_mat = mat_dict[obj_file]
-                    else
-                        tmp_mat = "mat_gray"
-                    end
-                    push!(primitives, Primitive(mesh, tmp_mat, nothing))
+                    haskey(mat_dict, obj_file) || error("no material for $(obj_file)")
+                    push!(primitives, Primitive(mesh, mat_dict[obj_file], nothing))
                 end
             end
         end
     end
 
-    objects = parse_obj(
-        jmfp("/Users/johnmyslinski/Documents/benedikt-bitterli/veach-ajar/models/Mesh011_ascii.obj"),
-        Transformation(Mat4(1.8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2.3, 0, 0, 1)),
-        false,
-        false,
-        nothing
-    )
+    floor_t = Transformation(Mat4(1.8, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2.3, 0, 0, 1))
+    for (mesh, mat) in [("Mesh011_ascii.obj", "mat_floor"), ("Mesh014_ascii.obj", "mat_diffuse")]
+        objects = parse_obj(joinpath(dirpath, mesh), floor_t, false, false, nothing)
+        for object in objects
+            for tri in object
+                push!(primitives, Primitive(tri, mat, nothing))
+            end
+        end
+    end
 
     light_tris = construct_triangle_mesh(
         ShapeCore(),
@@ -270,7 +261,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
         ("Mesh000_ascii.obj", "mat_pot3", Mat4(-0.0891049, 0, -7.7898e-9, 0, 0, 0.0891049, 0, 0, 7.7898e-9, 0, -0.0891049, 0, -1.95645, 0.648205, -2.67687, 1)),
 
         ("Mesh009_ascii.obj", "mat_glass", Mat4(-0.0837611, 0, -0.0303939, 0, 0, 0.0891049, 0, 0, 0.0303939, 0, -0.0837611, 0, -1.95645, 0.651268, -3.57687, 1)),
-        ("Mesh000_ascii.obj", "mat_glass", Mat4(-0.0837611, 0, -0.0303939, 0, 0, 0.0891049, 0, 0, 0.0303939, 0, -0.0837611, 0, -1.95645, 0.651268, -3.57687, 1)),
+        ("Mesh000_ascii.obj", "mat_glass", Mat4(-0.083761, 0, -0.0303938, 0, 0, 0.0891049, 0, 0, 0.0303938, 0, -0.083761, 0, -1.95645, 0.651268, -3.57687, 1)),
         
     ]
     for (mesh, mat, tr) in asdf
@@ -295,7 +286,7 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
 
 
     # Instantiate a Filter
-    filter = BoxFilter(Pnt2(.5, .5))
+    filter = TriangleFilter(Pnt2(1.0, 1.0))
 
     # Instantiate a Film
     film = Film(
@@ -318,7 +309,11 @@ function make_scene121(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     C = PerspectiveCamera(C_t, nothing, 0.0, 1.0, 0.0, 1e6, 35.9834, film)
 
     # Instantiate a Sampler
-    S = StratifiedSampler(parsed_args["samples-per-pixel"], parsed_args["jitter"])
+    S = SobolSampler(
+        parsed_args["samples-per-pixel"],
+        get_sample_bounds(film),
+        Int8(2)
+    )
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
     
     # Instantiate Scene
