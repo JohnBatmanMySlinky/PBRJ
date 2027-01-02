@@ -1,4 +1,4 @@
-function SamplerFactory(args::Dict)::AbstractSampler
+function SamplerFactory(args::Dict, sample_bounds::Bounds2i)::AbstractSampler
     spp = args["samples-per-pixel"]
     type = args["sampler"]
     debug = args["debug"]
@@ -18,14 +18,14 @@ function SamplerFactory(args::Dict)::AbstractSampler
         elseif type == "zsobol"
             return ZSobolSampler(
                 spp,
-                Pnt2i(args["image-dim"][1], args["image-dim"][2]),
+                sample_bounds,
                 Int8(2),
                 seed
             )
         elseif type == "sobol"
             return SobolSampler(
                 spp,
-                Pnt2i(args["image-dim"][1], args["image-dim"][2]),
+                sample_bounds,
                 Int8(2),
             )
         elseif type == "stratified"

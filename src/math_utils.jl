@@ -359,17 +359,12 @@ function equal_area_sphere_to_square(d::Vec3)::Pnt2
     b = min(x, y)
     b = a == 0.0 ? 0.0 : b / a
 
-    # Polynomial approximation of atan(x)*2/pi, x=b
-    # Coefficients for 6th degree minimax approximation of atan(x)*2/pi,
-    # x=[0,1].
-    t1 = 0.406758566246788489601959989e-5
-    t2 = 0.636226545274016134946890922156
-    t3 = 0.61572017898280213493197203466e-2
-    t4 = -0.247333733281268944196501420480
-    t5 = 0.881770664775316294736387951347e-1
-    t6 = 0.419038818029165735901852432784e-1
-    t7 = -0.251390972343483509333252996350e-1
-    phi = evaluate_polynomial(b, t1, t2, t3, t4, t5, t6, t7)
+    # atan(x)*2/pi, x=b
+    # PBR uses a 6th degree minimax polynomial here, but its ~2e-6 error makes the
+    # square->sphere->square round trip land in a neighboring cell of the infinite
+    # light's sampling distribution (~0.4% of samples), so pdf_li disagrees with
+    # the pdf sample_li returned. Exact atan round-trips to ~1e-15.
+    phi = atan(b) * 2.0 / pi
 
     # Extend phi if the input is in the range 45-90 degrees (u<v)
     if (x < y)

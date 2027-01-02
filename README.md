@@ -53,6 +53,10 @@ For an overview of scene's I have built, check out: `src/scene_builder.jl`.
 | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/107-train-station.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/108-spherical-cow.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/109-voxel-cow.png?raw=true) |
 | **110 — Floating Lanterns** | **113 — Matchbulb** | **116 — Lunatic** |
 | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/110-floating_lanterns.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/113-matchbulb.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/116-lunatic.png?raw=true) |
+| **121 — Veach Ajar** | **122 — Classroom** | **123 — Teapot** |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/121-veach-ajar.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/122-classroom.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/123-teapot-full.png?raw=true) |
+| **124 — Staircase 2** | **125 — Veach Bidir** | |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/124-staircase2.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/125-veach-bidir.png?raw=true) | |
 
 # A couple little janky bits (mainly so that I don't forget about 'em)
 1. src/notebooks/TEST_nanovdb_indexing.ipynb    
@@ -157,7 +161,7 @@ The fix:
 
 I feel like `--track-allocation=user` would have caught this immediately. But alas, at least Claude found it. 
 
-# JOHNS WORK LOG
+# John's Optimization Work Log
 - set up a profiling sweet to measure if branch `profiling` fuckin does anything
 - compare results against `profiling`
 - Medium was a clear giant win. Ray stuff maybe OK? 
@@ -170,7 +174,9 @@ I feel like `--track-allocation=user` would have caught this immediately. But al
 - label all abstract classes, abstract. 
 - find thr abstract containers and HANDLE them
 
-# TODO's
+## General TODO stuff
+- why is there a noisey band on 121 and 125 and cornell box upper left corner...
+- claude is also angry that some of my 121-125 scenes are too bright...
 - visibility tester Tr needs to be updated
 - Revisit parameterization of abstract types. Primitive?
 - FunctionWrappers.jl 

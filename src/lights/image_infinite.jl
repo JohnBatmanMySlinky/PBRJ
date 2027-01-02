@@ -42,7 +42,8 @@ struct InfiniteLight <: AbstractLight
         im = zeros(Float64, width, height)
         for v in 0:(height-1)
             vp = (v + 0.5) / height
-            sin_theta = sin(pi * (v + 0.5) / height)
+            # equal-area octahedral texels all subtend the same solid angle; only lat-long needs sin θ
+            sin_theta = do_octahedral ? 1.0 : sin(pi * (v + 0.5) / height)
             for u in 0:(width-1)
                 up = (u + 0.5) / width
                 im[u + 1, v + 1] = y_spectrum(lookup(Lmap, Pnt2(up, vp), fwidth)) * sin_theta
@@ -64,8 +65,23 @@ struct InfiniteLight <: AbstractLight
     end
 end
 
-function power(il::InfiniteLight)::Float64
-    return pi * il.world_radius * il.world_radius * spectrum_from_float(lookup(il.Lmap, Pnt2(0.5, 0.5), 0.5))
+# Phi = pi r^2 * integral of L over the sphere (pbrt-v4 ImageInfiniteLight::Phi)
+function power(il::InfiniteLight)::Spectrum
+    img = il.Lmap.pyramid[1]
+    width, height = il.Lmap.pyrsize[1].x, il.Lmap.pyrsize[1].y
+    sum_L = spectrum_from_float(0.0)
+    for t in 0:(height-1)
+        # solid angle of a texel in row t
+        if il.do_octahedral
+            d_omega = 4pi / (width * height)
+        else
+            d_omega = (2pi / width) * (pi / height) * sin(pi * (t + 0.5) / height)
+        end
+        for s in 0:(width-1)
+            sum_L = sum_L .+ d_omega .* img[s + 1, t + 1]
+        end
+    end
+    return pi * il.world_radius * il.world_radius * sum_L
 end
 
 function le(il::InfiniteLight, ray::AbstractRay)::Spectrum

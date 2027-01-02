@@ -165,7 +165,7 @@ function make_scene114(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     up = Vec3(0, 1, 0)
     C = PerspectiveCamera(LookAt(look_from, look_at, up), nothing, 0.0, 1.0, 0.0, 1e6, 37.0, film)
 
-    S = SamplerFactory(parsed_args)
+    S = SamplerFactory(parsed_args, get_sample_bounds(film))
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
 
     print("There are " * num2str(length(lights)) * " lights in the scene\n")

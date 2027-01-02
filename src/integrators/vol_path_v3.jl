@@ -120,9 +120,13 @@ function li(
         end
 
         if si isa Nothing
-            for light in scene.lights
-                if is_infinite_light(light)
-                    LL += beta * le(light, ray)
+            # after a non-specular bounce, estimate_direct already counted the
+            # infinite lights (light + BSDF sampling w/ MIS)
+            if (bounces == 0) || specular_bounce
+                for light in scene.lights
+                    if is_infinite_light(light)
+                        LL += beta * le(light, ray)
+                    end
                 end
             end
             break

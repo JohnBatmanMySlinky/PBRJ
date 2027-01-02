@@ -28,7 +28,8 @@ struct ImageTexture{T <: Union{Float64, Spectrum}} <: AbstractTexture{T}
     )
         @info "DO_GAMMA : $do_gamma"
         dat2, L, W = read_image(filename)
-
+        @assert !((lowercase(filename[end-3:end]) == ".pfm") & do_gamma)
+        
         # FLIP
         for y in 0:(L ÷ 2 - 1)
             for x in 0:(W - 1)
