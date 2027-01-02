@@ -161,7 +161,7 @@ The fix:
 
 I feel like `--track-allocation=user` would have caught this immediately. But alas, at least Claude found it. 
 
-# JOHNS WORK LOG
+# John's Optimization Work Log
 - set up a profiling sweet to measure if branch `profiling` fuckin does anything
 - compare results against `profiling`
 - Medium was a clear giant win. Ray stuff maybe OK? 
@@ -174,7 +174,9 @@ I feel like `--track-allocation=user` would have caught this immediately. But al
 - label all abstract classes, abstract. 
 - find thr abstract containers and HANDLE them
 
-## General
+## General TODO stuff
+- why is there a noisey band on 121 and 125 and cornell box upper left corner...
+- claude is also angry that some of my 121-125 scenes are too bright...
 - visibility tester Tr needs to be updated
 - Revisit parameterization of abstract types. Primitive?
 - FunctionWrappers.jl 
