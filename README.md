@@ -177,8 +177,8 @@ I feel like `--track-allocation=user` would have caught this immediately. But al
     - check for energy gain over many diffuse bounces (white furnace / Cornell box vs a reference)
 - [ ] Full renders of 121–125 with the `scene_builder.jl` commands, compare against `TungstenRender.exr`
 - [ ] Re-render env-lit volpath scenes: fixed env light double count in `vol_path_v3.jl`, diffuse surfaces were up to ~2x too bright
-- [ ] `ZSobolSampler` / `StratifiedSampler` share one mutable instance across threads (generic `clone()`, commit `cce738a`). Give them per-tile copies like `SobolSampler`
-- [ ] `SamplerFactory` `"sobol"` still uses the full-resolution constructor, crashes with filter radius > 0.5. Pass `get_sample_bounds(film)`
+- [x] `ZSobolSampler` / `StratifiedSampler` share one mutable instance across threads (generic `clone()`, commit `cce738a`). Give them per-tile copies like `SobolSampler`
+- [x] `SamplerFactory` `"sobol"` still uses the full-resolution constructor, crashes with filter radius > 0.5. Pass `get_sample_bounds(film)`
 - [ ] No `coateddiffuse` material: 122 ChairWood (textured Kd) not `coat_kd` converted, 124 Wood/FloorTiles use `Substrate`
 - [ ] 122 ChairStainless uses roughness 0.001, pbrt-v4 default is 0 (specular conductor)
 - [ ] `InfiniteLight` sampling distribution uses lat-long `sin θ` weighting even for octahedral maps (unbiased, but poor importance sampling)

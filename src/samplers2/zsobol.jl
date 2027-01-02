@@ -6,12 +6,14 @@ mutable struct ZSobolSampler <: AbstractSampler
     randomizer_flag::Int8
     morton_index::UInt64
     dimension::Int64
+    pixel_offset::Pnt2i # sample_bounds.pMin; pixels are indexed relative to this
 
     function ZSobolSampler(
         samples_per_pixel::Int64,
         full_resolution::Pnt2i,
         randomizer_flag::Int8,
-        seed::Int64
+        seed::Int64,
+        pixel_offset::Pnt2i=Pnt2i(0, 0)
     )
     @assert randomizer_flag < Int8(4)
     log_2_samples_per_pixel = Int64(floor(log2(samples_per_pixel)))
@@ -25,9 +27,16 @@ mutable struct ZSobolSampler <: AbstractSampler
             n_base_4_digits,
             randomizer_flag,
             UInt64(0),
-            0
+            0,
+            pixel_offset
         )
     end
+end
+
+# Use the film's sample bounds when the filter radius > 0.5: they extend past
+# [0, full_resolution), e.g. to -1, which would alias into another pixel's Morton index
+function ZSobolSampler(samples_per_pixel::Int64, sample_bounds::Bounds2i, randomizer_flag::Int8, seed::Int64)
+    return ZSobolSampler(samples_per_pixel, diagonal(sample_bounds), randomizer_flag, seed, sample_bounds.pMin)
 end
 
 function start_pixel_sample!(zs::ZSobolSampler, pixel::Pnt2i, sample_index::Int64, dim::Int64=0)
@@ -35,7 +44,8 @@ function start_pixel_sample!(zs::ZSobolSampler, pixel::Pnt2i, sample_index::Int6
     @assert sample_index != zs.samples_per_pixel
     zs.dimension = dim
     
-    zs.morton_index = encode_morton_2(reinterpret(UInt64, Int64(pixel.x)), reinterpret(UInt64, Int64(pixel.y))) << zs.log_2_samples_per_pixel | sample_index
+    p = pixel - zs.pixel_offset
+    zs.morton_index = encode_morton_2(reinterpret(UInt64, Int64(p.x)), reinterpret(UInt64, Int64(p.y))) << zs.log_2_samples_per_pixel | sample_index
 end
 
 function get_1D!(zs::ZSobolSampler)::Float64

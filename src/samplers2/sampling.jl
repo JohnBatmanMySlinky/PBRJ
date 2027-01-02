@@ -9,6 +9,8 @@ function get_camera_sample!(sampler::AbstractSampler, p_raster::Pnt2i)
     )
 end
 
+# samplers carry mutable per-pixel state (pixel, dimension, index...), so every
+# tile/thread needs its own copy
 function clone(as::AbstractSampler, ::Int64)
-    return as
+    return deepcopy(as)
 end

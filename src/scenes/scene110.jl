@@ -394,7 +394,7 @@ function make_scene110(parsed_args::Dict)::Tuple{AbstractIntegrator, Scene}
     C = PerspectiveCamera(LookAt(look_from, look_at, up) * Scale(-1.0, 1.0, 1.0), nothing, 0.0, 1.0, 0.0, 1e6, 50.0, film)
 
     # Instantiate a Sampler
-    S = SamplerFactory(parsed_args)
+    S = SamplerFactory(parsed_args, get_sample_bounds(film))
     print("Using " * num2str(S.samples_per_pixel) * " samples per pixel\n")
     
     # Instantiate Scene

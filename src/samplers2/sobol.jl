@@ -48,12 +48,6 @@ mutable struct SobolSampler <: AbstractSampler
     end
 end
 
-# mutable per-pixel state, so each tile/thread needs its own copy
-# (the generic clone() returns the shared instance)
-function clone(ss::SobolSampler, ::Int64)::SobolSampler
-    return deepcopy(ss)
-end
-
 function start_pixel_sample!(ss::SobolSampler, pixel::Pnt2i, sample_index::Int64, dim::Int64=0)
     # do i need this?
     @assert sample_index != ss.samples_per_pixel
