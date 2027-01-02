@@ -53,6 +53,10 @@ For an overview of scene's I have built, check out: `src/scene_builder.jl`.
 | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/107-train-station.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/108-spherical-cow.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/109-voxel-cow.png?raw=true) |
 | **110 — Floating Lanterns** | **113 — Matchbulb** | **116 — Lunatic** |
 | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/110-floating_lanterns.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/113-matchbulb.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/116-lunatic.png?raw=true) |
+| **121 — Veach Ajar** | **122 — Classroom** | **123 — Teapot** |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/121-veach-ajar.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/122-classroom.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/123-teapot-full.png?raw=true) |
+| **124 — Staircase 2** | **125 — Veach Bidir** | |
+| ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/124-staircase2.png?raw=true) | ![](https://github.com/JohnBatmanMySlinky/PBRJ/blob/main/renders/125-veach-bidir.png?raw=true) | |
 
 # A couple little janky bits (mainly so that I don't forget about 'em)
 1. src/notebooks/TEST_nanovdb_indexing.ipynb    
